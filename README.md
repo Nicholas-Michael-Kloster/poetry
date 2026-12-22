@@ -11,7 +11,7 @@ Complete Master Archival Digital Edition of sixteen handwritten poetry notebooks
 - [`MATHEMATICAL_ANALYSIS.md`](MATHEMATICAL_ANALYSIS.md) - Corpus-wide Poetic Resonance (`R(w)`, `R_tau(w)`) and Kloster Word Uniqueness (`U_K(W)`) report across all 1,136 poems and 16x16 cross-book spectral distance `D_K`
 - [`metadata/index.json`](metadata/index.json) - Machine-readable catalog of every poem (`book`, `poem_number`, `manuscript_heading`, `title_or_first_line`, `timestamp`, `word_count`, `sha256`, `path`)
 - [`metadata/mathematical_analysis.json`](metadata/mathematical_analysis.json) - Full per-poem and per-book mathematical telemetry JSON (`U_K(W)`, `R_100`, `R_tau`, Chill Peaks, N400 leaps, Fast-Map Crossovers, and 16x16 `D_K` matrix)
-- [`analysis/`](analysis/) - Unified pure-Python engine (`analysis/poetry_math/`), zero-dependency Rust crate (`analysis/rust/`), SymPy symbolic proofs, `pytest` suite, and single-file zero-CDN interactive studio ([`analysis/web/poetry-math-studio.html`](analysis/web/poetry-math-studio.html))
+- [`analysis/`](analysis/) - Live **Accessible-Volume Poetic Resonance Engine** (`python3 -m analysis.poetry_math engine --port 8790`): hierarchical 10,651-word corpus Kneser-Ney/Witten-Bell probability runtime, zero-dependency Rust crate (`analysis/rust/` with Bandpass KKT `p*(x)` & YIN `F_0` prosody C ABI), SymPy symbolic proofs, `pytest` suite, and 4-view Mineral Edition live workbench ([`analysis/web/engine-workbench.html`](analysis/web/engine-workbench.html))
 - [`collections/`](collections/) - Sixteen numbered collection directories (`01` through `16`), each containing a complete book `README.md` manuscript and individual `poems/NNN.md` files
 
 ## Book Index (Books I-XVI)

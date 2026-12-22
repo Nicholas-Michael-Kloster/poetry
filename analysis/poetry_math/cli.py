@@ -10,7 +10,9 @@ import sys
 from typing import Sequence
 
 from .corpus import analyze_corpus, render_markdown_report
+from .live_engine import PoeticCorpusEngine
 from .resonance import score_text_resonance
+from .server import create_engine_server
 from .sympy_proofs import run_symbolic_proofs
 from .uniqueness import compare_word_collections, evaluate_word_uniqueness
 
@@ -58,9 +60,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_prove = sub.add_parser("prove", help="Run exact SymPy symbolic proofs.")
     p_prove.add_argument("--json", action="store_true", dest="as_json")
 
-    p_serve = sub.add_parser("serve", help="Serve analysis/web/poetry-math-studio.html on loopback.")
+    p_xray = sub.add_parser("xray", help="Run live 1,136-poem corpus-trained X-ray + Bandpass KKT on a poem ID or text.")
+    p_xray.add_argument("--poem-id", type=int, default=None, help="Global poem index 1..1136")
+    p_xray.add_argument("--text", type=str, default=None)
+    p_xray.add_argument("--file", type=str, default=None)
+    p_xray.add_argument("--json", action="store_true", dest="as_json")
+
+    p_eng = sub.add_parser("engine", help="Launch live Accessible-Volume Poetic Resonance Engine server + Books I-XVI Studio.")
+    p_eng.add_argument("--host", default="127.0.0.1")
+    p_eng.add_argument("--port", type=int, default=8790)
+
+    p_serve = sub.add_parser("serve", help="Alias for `engine`: launch live Poetic Resonance Engine server.")
     p_serve.add_argument("--host", default="127.0.0.1")
-    p_serve.add_argument("--port", type=int, default=8789)
+    p_serve.add_argument("--port", type=int, default=8790)
 
     args = parser.parse_args(argv)
 
@@ -155,15 +167,41 @@ def main(argv: Sequence[str] | None = None) -> int:
                     print(f"  {k}: {v}")
         return 0 if rep["all_symbolic_proofs_exact"] else 1
 
-    if args.cmd == "serve":
-        web_dir = _repo_root() / "analysis" / "web"
+    if args.cmd == "xray":
+        eng = PoeticCorpusEngine(_repo_root())
+        if args.poem_id is not None:
+            rep = eng.xray_poem(args.poem_id)
+        else:
+            rep = eng.xray_text(_read_text(args))
+        if args.as_json:
+            print(json.dumps(rep, indent=2, ensure_ascii=False))
+        else:
+            emp = rep["empirical_telemetry"]
+            uk = rep["uniqueness"]
+            pm = rep.get("poem", {})
+            hdr = f"{pm.get('book_roman', 'Custom')} #{pm.get('poem_number', '-')} {pm.get('title_or_first_line', '')}".strip()
+            print(f"=== {hdr} [{rep['backend']} | {rep['elapsed_ms']} ms] ===")
+            print(
+                f"U_K(W)={uk['u_kloster_100']:.2f}/100 | Empirical R_100={emp['empirical_r_100']:.2f}/100 | "
+                f"Mean Surprisal={emp['mean_empirical_surprisal_bits']:.2f}b (S*=6.8) | "
+                f"Chill Peaks={emp['chill_peak_count']} | Crossovers={emp['fast_map_crossover_count']}"
+            )
+            for tw in rep["neighbors"]["closest"][:3]:
+                print(
+                    f"  Spectral Twin: {tw['book_roman']} #{tw['poem_number']} "
+                    f"\"{tw['title_or_first_line'][:40]}\" (D_K={tw['d_k']:.5f}, U_K={tw['u_kloster_100']:.2f})"
+                )
+        return 0
 
-        class Handler(SimpleHTTPRequestHandler):
-            def __init__(self, *h_args, **h_kwargs):
-                super().__init__(*h_args, directory=str(web_dir), **h_kwargs)
-
-        httpd = ThreadingHTTPServer((args.host, args.port), Handler)
-        print(f"Serving Poetry Math Studio at http://{args.host}:{args.port}/poetry-math-studio.html")
+    if args.cmd in ("engine", "serve"):
+        httpd, eng = create_engine_server(host=args.host, port=args.port, repo_root=_repo_root())
+        st = eng.status()
+        print(
+            f"Accessible-Volume Poetic Resonance Engine online at http://{args.host}:{args.port}/\n"
+            f"  Backend: {st['backend']} | Poems: {st['poems_count']} | Vocab: {st['vocab_size']:,} | "
+            f"Trigrams: {st['trigram_contexts']:,} | Boot: {st['boot_ms']} ms",
+            flush=True,
+        )
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:

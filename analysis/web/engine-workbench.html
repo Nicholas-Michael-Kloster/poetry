@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="nocturnal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accessible-Volume Poetic Resonance Engine | Books I-XVI Live Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-canvas: #090B0E;
+      --bg-surface: #12171D;
+      --bg-elevated: #19212A;
+      --bg-pill: #212B36;
+      --text-primary: #ECE8DC;
+      --text-secondary: #C8C2B0;
+      --text-muted: #9A9585;
+      --border-subtle: #2C3744;
+      --border-strong: #3E4E5E;
+      --teal: #2E6E86;
+      --teal-bright: #5DB8D8;
+      --saffron: #D99B26;
+      --saffron-soft: rgba(217, 155, 38, 0.16);
+      --carmine: #D63B72;
+      --carmine-soft: rgba(214, 59, 114, 0.16);
+      --moss: #5C9E57;
+      --moss-soft: rgba(92, 158, 87, 0.16);
+      --teal-soft: rgba(93, 184, 216, 0.16);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    html[data-theme="vellum"] {
+      color-scheme: light;
+      --bg-canvas: #F4F1E8;
+      --bg-surface: #FAF8F2;
+      --bg-elevated: #EAE4D3;
+      --bg-pill: #DFD8C4;
+      --text-primary: #0E1012;
+      --text-secondary: #2B3137;
+      --text-muted: #555E67;
+      --border-subtle: #C9C1AE;
+      --border-strong: #9E9683;
+      --teal: #235B70;
+      --teal-bright: #1B4F63;
+      --saffron: #9E6806;
+      --saffron-soft: rgba(158, 104, 6, 0.13);
+      --carmine: #A61C4C;
+      --carmine-soft: rgba(166, 28, 76, 0.12);
+      --moss: #2F682B;
+      --moss-soft: rgba(47, 104, 43, 0.13);
+      --teal-soft: rgba(35, 91, 112, 0.13);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg-canvas); color: var(--text-primary);
+      font-family: var(--font-sans); font-size: 15px; line-height: 1.55;
+    }
+    :focus-visible { outline: 2px solid var(--saffron); outline-offset: 2px; }
+    code, pre { font-family: var(--font-mono); }
+
+    .telemetry-strip {
+      background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 18px; font-family: var(--font-mono); font-size: 0.74rem;
+      color: var(--text-muted); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated); color: var(--text-secondary); font-family: var(--font-mono); font-size: 0.73rem;
+    }
+    .badge.saffron { border-color: var(--saffron); background: var(--saffron-soft); color: var(--saffron); font-weight: 700; }
+    .badge.teal { border-color: var(--teal-bright); background: var(--teal-soft); color: var(--teal-bright); font-weight: 700; }
+    .badge.carmine { border-color: var(--carmine); background: var(--carmine-soft); color: var(--carmine); font-weight: 700; }
+    .badge.moss { border-color: var(--moss); background: var(--moss-soft); color: var(--moss); font-weight: 700; }
+
+    .header-bar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; font-family: var(--font-serif); letter-spacing: -0.01em; }
+    .brand p { margin: 2px 0 0; font-size: 0.8rem; color: var(--text-muted); }
+    .nav-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    button, select, input[type="text"] {
+      -webkit-appearance: none; appearance: none;
+      font-family: inherit; font-size: 0.84rem; border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated); background-image: none; color: var(--text-primary);
+    }
+    .filter-stack select, .filter-stack input[type="text"] { width: 100%; min-width: 0; }
+    button {
+      min-height: 40px; padding: 7px 13px; font-weight: 600; cursor: pointer;
+      transition: border-color 0.14s ease;
+    }
+    button:hover { border-color: var(--teal-bright); }
+    button.primary { background: var(--saffron); color: #110E08; border-color: var(--saffron); font-weight: 700; }
+    .tab-btn[aria-selected="true"] {
+      border-color: var(--saffron); background: var(--saffron-soft); color: var(--saffron);
+    }
+    select, input[type="text"] { min-height: 38px; padding: 6px 10px; }
+
+    .shell { max-width: 1460px; margin: 0 auto; padding: 16px 18px 56px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .xray-grid {
+      display: grid; grid-template-columns: 310px minmax(0, 1fr) 365px; gap: 16px; align-items: start;
+    }
+    @media (max-width: 1180px) { .xray-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: 14px; padding: 15px;
+    }
+    .card-kicker {
+      font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--saffron); margin-bottom: 3px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1.06rem; font-family: var(--font-serif); }
+    .card h3 { margin: 0 0 8px; font-size: 0.94rem; color: var(--teal-bright); }
+
+    .filter-stack { display: grid; gap: 8px; margin-bottom: 10px; }
+    .poem-list {
+      max-height: 670px; overflow-y: auto; display: grid; gap: 6px; padding-right: 3px;
+    }
+    .poem-item {
+      text-align: left; width: 100%; padding: 9px 10px; border-radius: 10px;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      display: block; min-height: auto;
+    }
+    .poem-item.active { border-color: var(--saffron); background: var(--saffron-soft); }
+    .poem-item-top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.72rem; color: var(--saffron); }
+    .poem-item-title { font-family: var(--font-serif); font-size: 0.9rem; margin: 3px 0; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .poem-item-meta { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); }
+
+    .pacer-toolbar {
+      display: flex; flex-wrap: wrap; gap: 7px; align-items: center;
+      padding: 9px 11px; border-radius: 10px; background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle); margin-bottom: 12px;
+    }
+    .stanza-stage {
+      max-height: 268px; overflow-y: auto; padding: 12px 14px; border-radius: 12px;
+      background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+    }
+    .stanza-line {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; margin: 3px 0; min-height: 1.5em;
+    }
+    .line-num {
+      font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted);
+      width: 28px; flex-shrink: 0; user-select: none;
+    }
+    .word-chip {
+      min-height: 28px; padding: 2px 8px; border-radius: 7px;
+      font-family: var(--font-serif); font-size: 1.02rem; font-weight: 500;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-primary);
+    }
+    .word-chip.turn-token { border-color: var(--teal-bright); }
+    .word-chip.crossover-token { border-bottom: 2px solid var(--moss); }
+    .word-chip.chill-peak {
+      border-color: var(--carmine); background: var(--carmine-soft); font-weight: 700;
+    }
+    .word-chip.active-word {
+      outline: 2.5px solid var(--saffron); background: var(--saffron-soft);
+    }
+
+    .charts-duo { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 12px; margin-top: 12px; }
+    @media (max-width: 820px) { .charts-duo { grid-template-columns: 1fr; } }
+    .chart-box {
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      border-radius: 11px; padding: 10px;
+    }
+    .canvas-holder { width: 100%; height: 185px; position: relative; }
+    canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+    .kv-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 10px 0;
+      font-family: var(--font-mono); font-size: 0.76rem;
+    }
+    .kv-cell {
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      border-radius: 8px; padding: 7px 9px;
+    }
+    .kv-lbl { color: var(--text-muted); font-size: 0.68rem; text-transform: uppercase; }
+    .kv-val { color: var(--text-primary); font-weight: 700; margin-top: 2px; }
+
+    .bar-list { display: grid; gap: 7px; margin-top: 8px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.76rem; font-family: var(--font-mono); color: var(--text-secondary); margin-bottom: 2px; }
+    .bar-track { height: 8px; border-radius: 999px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--teal-bright), var(--saffron)); transition: width 0.18s ease; }
+
+    .comp-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .braille-box {
+      margin-top: 10px; padding: 9px 11px; border-radius: 9px;
+      background: var(--bg-canvas); border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono); font-size: 0.95rem; letter-spacing: 0.07em;
+      color: var(--teal-bright); white-space: pre; overflow-x: auto;
+    }
+    .twin-list { display: grid; gap: 6px; margin-top: 8px; max-height: 230px; overflow-y: auto; }
+    .twin-btn {
+      text-align: left; width: 100%; padding: 7px 9px; min-height: auto;
+      background: var(--bg-elevated); font-size: 0.78rem;
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
+    .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+    @media (max-width: 980px) { .three-col { grid-template-columns: 1fr; } }
+
+    .slider-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin: 12px 0; }
+    .slider-card { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 10px 12px; }
+    .slider-card label { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-secondary); margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--saffron); }
+
+    textarea {
+      width: 100%; min-height: 220px; padding: 12px; border-radius: 10px;
+      background: var(--bg-canvas); color: var(--text-primary); border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono); font-size: 0.9rem; line-height: 1.6; resize: vertical;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--border-subtle); text-align: left; }
+    th { color: var(--saffron); font-family: var(--font-mono); font-size: 0.74rem; cursor: pointer; white-space: nowrap; }
+    th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .hm-grid { display: grid; grid-template-columns: 64px repeat(16, minmax(32px, 1fr)); gap: 2px; min-width: 640px; }
+    .hm-cell {
+      height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 0.67rem; color: #ECE8DC;
+    }
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; z-index: 90;
+      padding: 10px 15px; border-radius: 10px; background: var(--bg-elevated);
+      border: 1px solid var(--saffron); color: var(--text-primary); font-size: 0.84rem;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .toast.visible { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="telemetry-strip">
+    <div class="badges">
+      <span class="badge saffron" id="engineBackendBadge">Backend: connecting...</span>
+      <span class="badge teal" id="engineCorpusBadge">16 Books . 1,136 Poems . 10,651 Vocab</span>
+      <span class="badge moss">KKT Tail Leak: 0.0%</span>
+      <span class="badge carmine">Advisory Proxies Only (Non-Clinical)</span>
+    </div>
+    <div id="micStatusReadout">Prosody Lock: Manuscript Meter (Tap Spacebar or enable YIN Mic)</div>
+  </div>
+
+  <header class="header-bar">
+    <div class="brand">
+      <h1>Accessible-Volume Poetic Resonance Engine</h1>
+      <p>Books I-XVI Live Mathematical &amp; Prosodic Workbench . Nicholas Michael Kloster</p>
+    </div>
+    <div class="nav-row" role="tablist" aria-label="Engine Views">
+      <button type="button" class="tab-btn" role="tab" aria-selected="true" data-view="viewXray">1. Books I-XVI Live X-Ray</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="viewBandpass">2. Bandpass KKT Lab</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="viewChapbook">3. Custom Verse &amp; Chapbook</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-view="viewObservatory">4. 16-Book Observatory</button>
+      <button type="button" id="audioToggleBtn" aria-pressed="true">Chimes: ON</button>
+      <button type="button" id="themeToggleBtn">Vellum Mode</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- VIEW 1: LIVE 1,136-POEM X-RAY & WORD-CHIP PACER -->
+    <section id="viewXray" class="view active">
+      <div class="xray-grid">
+        <!-- Left Rail: 1,136-Poem Navigator -->
+        <aside class="card">
+          <div class="card-kicker">Archival Corpus Navigator</div>
+          <h2>Books I-XVI (<span id="matchCountLbl">1,136</span>)</h2>
+          <div class="filter-stack">
+            <select id="bookFilterSelect" aria-label="Filter by Book">
+              <option value="">All 16 Books (2010-2016)</option>
+            </select>
+            <input type="text" id="searchQueryInput" placeholder="Search poem title, line, word..." aria-label="Search poems">
+            <select id="sortOrderSelect" aria-label="Sort poems">
+              <option value="uk">Sort: Highest Word Uniqueness U_K</option>
+              <option value="r100">Sort: Highest Poetic Resonance R_100</option>
+              <option value="chills">Sort: Most Goldilocks Chill Peaks</option>
+              <option value="words">Sort: Longest Manuscripts</option>
+              <option value="num">Sort: Chronological Archive (#1..1136)</option>
+            </select>
+          </div>
+          <div class="poem-list" id="poemListContainer" role="listbox" aria-label="Matching poems"></div>
+        </aside>
+
+        <!-- Center Stage: Word-Chip Pacer & Resonance Waveforms -->
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;">
+            <div>
+              <div class="card-kicker" id="activePoemBookKicker">Loading Manuscript...</div>
+              <h2 id="activePoemHeading" style="margin-bottom:2px;">Select a Poem</h2>
+              <div style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-muted);" id="activePoemSubmeta"></div>
+            </div>
+            <div class="badges">
+              <span class="badge saffron" id="poemUkBadge">U_K = --</span>
+              <span class="badge teal" id="poemR100Badge">Emp R_100 = --</span>
+              <span class="badge carmine" id="poemChillsBadge">Chill Peaks = --</span>
+            </div>
+          </div>
+
+          <div class="pacer-toolbar">
+            <button type="button" class="primary" id="pacerPlayBtn">Play Pacer</button>
+            <button type="button" id="pacerPrevBtn">Prev</button>
+            <button type="button" id="pacerNextBtn">Next</button>
+            <button type="button" id="beatTapBtn">Beat Tap (Space)</button>
+            <button type="button" id="yinMicBtn" aria-pressed="false">Live YIN Mic: OFF</button>
+            <label style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-secondary);display:flex;align-items:center;gap:6px;">
+              WPM <strong id="wpmLbl">132</strong>
+              <input type="range" id="wpmSlider" min="60" max="260" value="132" style="width:84px;">
+            </label>
+            <button type="button" id="openInChapbookBtn">Send to Chapbook</button>
+          </div>
+
+          <div class="stanza-stage" id="stanzaStage" aria-label="Interactive poem word-chip manuscript"></div>
+
+          <div class="charts-duo">
+            <div class="chart-box">
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);margin-bottom:4px;">
+                <span>Empirical R_100(w_t) (Gold) &amp; A_0.02(p_t) Breadth (Dashed Teal)</span>
+                <span>Click waveform to seek</span>
+              </div>
+              <div class="canvas-holder"><canvas id="resonanceCanvas"></canvas></div>
+            </div>
+            <div class="chart-box">
+              <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);margin-bottom:4px;">
+                Goldilocks Inverted-U Phase Curve (S* = <span id="sStarReadout">6.8</span>b)
+              </div>
+              <div id="goldilocksSvgWrap"></div>
+            </div>
+          </div>
+
+          <div class="chart-box" style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="card-kicker" style="margin:0;">Unified Kloster Word Uniqueness U_K(W) Pillars &amp; Voice Crest</span>
+              <span class="badge moss" id="thm13GateBadge">Theorem 13 Gate</span>
+            </div>
+            <div class="two-col" style="align-items:center;">
+              <div class="bar-list" id="ukPillarsWrap"></div>
+              <div class="braille-box" id="brailleCrestBox"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Rail: Word Probability Simplex, 5-Node Proxies & D_K Spectral Twins -->
+        <aside class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div class="card-kicker">Token Probability Simplex</div>
+            <span class="badge teal" id="inspPhaseBadge">PHASE: DIVERGE</span>
+          </div>
+          <h2 id="inspWordTitle" style="margin-bottom:2px;">--</h2>
+          <div style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-muted);" id="inspMorphSub">--</div>
+
+          <div class="kv-grid">
+            <div class="kv-cell"><div class="kv-lbl">Empirical R_100</div><div class="kv-val" id="inspR100">--</div></div>
+            <div class="kv-cell"><div class="kv-lbl">Surprisal S_t</div><div class="kv-val" id="inspSurprisal">--</div></div>
+            <div class="kv-cell"><div class="kv-lbl">Corpus p_t(w_t)</div><div class="kv-val" id="inspProb">--</div></div>
+            <div class="kv-cell"><div class="kv-lbl">N400 Competitor Leap</div><div class="kv-val" id="inspLeap">--</div></div>
+            <div class="kv-cell"><div class="kv-lbl">A_0.02(p_t) Active</div><div class="kv-val" id="inspATau">--</div></div>
+            <div class="kv-cell"><div class="kv-lbl">Meter Lock / Voice</div><div class="kv-val" id="inspMeterVoice">--</div></div>
+          </div>
+
+          <button type="button" class="primary" id="inspectInKktBtn" style="width:100%;margin-bottom:10px;">
+            Solve Bandpass KKT p*(x) at This Word Context
+          </button>
+
+          <h3>Higher-Probability Corpus Competitors (p_t(x) &gt; p_t(w_t))</h3>
+          <div class="comp-pills" id="inspCompetitors"></div>
+
+          <h3 style="margin-top:12px;">5-Node Prosodic Information Proxies</h3>
+          <div class="bar-list">
+            <div><div class="bar-head"><span>STG (Meter &amp; Acoustic Lock)</span><strong id="nStg">0%</strong></div><div class="bar-track"><div class="bar-fill" id="fStg" style="width:0%"></div></div></div>
+            <div><div class="bar-head"><span>Dorsal (Subword Articulation)</span><strong id="nDor">0%</strong></div><div class="bar-track"><div class="bar-fill" id="fDor" style="width:0%"></div></div></div>
+            <div><div class="bar-head"><span>N400 (Lexical Surprisal Depth)</span><strong id="nN400">0%</strong></div><div class="bar-track"><div class="bar-fill" id="fN400" style="width:0%"></div></div></div>
+            <div><div class="bar-head"><span>PFC+DMN (Semantic Shift DeltaH)</span><strong id="nPfc">0%</strong></div><div class="bar-track"><div class="bar-fill" id="fPfc" style="width:0%"></div></div></div>
+            <div><div class="bar-head"><span>NAcc (Goldilocks Chill Gain)</span><strong id="nNacc">0%</strong></div><div class="bar-track"><div class="bar-fill" id="fNacc" style="width:0%"></div></div></div>
+          </div>
+
+          <h3 style="margin-top:14px;">Closest Kloster D_K Spectral Twin Poems</h3>
+          <div class="twin-list" id="spectralTwinsList"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 2: NATIVE RUST CAPPED-TSALLIS BANDPASS KKT VARIATIONAL LAB -->
+    <section id="viewBandpass" class="view">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <div class="card-kicker">Native Rust C ABI Variational Solver</div>
+            <h2>Capped-Tsallis Bandpass KKT Optimal Policy p*(x) vs. Softmax Tail Leak</h2>
+          </div>
+          <div class="badges">
+            <button type="button" data-kktpreset="diverge">Diverge (alpha=2.2, tau_max=0.18)</button>
+            <button type="button" data-kktpreset="balanced">Balanced (alpha=1.75, tau_max=0.22)</button>
+            <button type="button" data-kktpreset="crystallize">Crystallize (alpha=1.50, tau_max=0.55)</button>
+            <button type="button" data-kktpreset="closure">Closure (alpha=1.35, tau_max=0.82)</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;">
+          <input type="text" id="kktContextInput" style="flex:1;min-width:260px;" value="My Father never taught me to be a" aria-label="Context prefix for Bandpass KKT">
+          <button type="button" class="primary" id="runKktBtn">Solve Corpus Bandpass p*(x)</button>
+          <button type="button" id="appendSampleWordBtn">Sample &amp; Append p*(x) Word</button>
+        </div>
+
+        <div class="slider-grid">
+          <div class="slider-card"><label><span>Tsallis alpha</span><strong id="lblAlpha">1.75</strong></label><input type="range" id="slAlpha" min="1.15" max="3.50" step="0.05" value="1.75"></div>
+          <div class="slider-card"><label><span>Temperature lambda</span><strong id="lblLam">0.35</strong></label><input type="range" id="slLam" min="0.08" max="1.40" step="0.02" value="0.35"></div>
+          <div class="slider-card"><label><span>Anti-Cliche Cap tau_max</span><strong id="lblTauMax">0.20</strong></label><input type="range" id="slTauMax" min="0.06" max="0.90" step="0.02" value="0.20"></div>
+          <div class="slider-card"><label><span>Inspection Threshold tau</span><strong id="lblTau">0.05</strong></label><input type="range" id="slTau" min="0.005" max="0.35" step="0.005" value="0.05"></div>
+        </div>
+
+        <div class="badges" id="kktSummaryStrip" style="margin-bottom:12px;"></div>
+
+        <div class="three-col">
+          <div class="chart-box">
+            <h3>Corpus Candidate Probabilities: p*(x) (Gold) vs. Softmax (Teal)</h3>
+            <div id="kktBarsSvg"></div>
+          </div>
+          <div class="chart-box">
+            <h3>Right-Continuous Accessible Volume Staircase A_tau(p)</h3>
+            <div id="kktStairSvg"></div>
+          </div>
+          <div class="chart-box">
+            <h3>Closed-Loop Diverge -&gt; Crystallize Continuation</h3>
+            <div id="kktTrajBox" style="font-family:var(--font-serif);font-size:1.05rem;margin-bottom:8px;color:var(--saffron);"></div>
+            <div style="max-height:210px;overflow-y:auto;">
+              <table>
+                <thead><tr><th>Step</th><th>Phase</th><th>Word</th><th class="num">p*(w)</th><th class="num">S (bits)</th></tr></thead>
+                <tbody id="kktTrajTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CUSTOM VERSE LAB, POETIC FINGERPRINT SVG & ZERO-JS CHAPBOOK COMPILER -->
+    <section id="viewChapbook" class="view">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-kicker">Live Verse Lab &amp; Zero-JS Chapbook Compiler</div>
+          <h2>Compose or Edit Manuscript</h2>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <input type="text" id="cbTitleInput" value="Autumn Leaves &amp; The One-Eye Crow" placeholder="Poem Title">
+            <input type="text" id="cbCollectionInput" value="Collected Poems . Working Folio" placeholder="Collection / Book">
+          </div>
+          <input type="text" id="cbEpigraphInput" value="Evaluated live against the 10,651-word Books I-XVI poetic lexicon." placeholder="Optional Epigraph" style="width:100%;margin-bottom:8px;">
+          <textarea id="cbBodyInput" aria-label="Custom poem body">Quiet,
+  Autumn leaves,
+    rustle,
+  Fighting,
+    To grow little wings,
+      To be released,
+    Disengage from their,
+      Seasonal umbilican cord,
+      The one eye crow laughs,
+      'Silly leaves, you can't fly.'</textarea>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+            <button type="button" class="primary" id="runCustomXrayBtn">Run Corpus Engine &amp; Load in Pacer</button>
+            <button type="button" id="refreshGlyphBtn">Refresh Fingerprint &amp; Cadence</button>
+            <button type="button" id="downloadSvgBtn">Download Fingerprint SVG</button>
+            <button type="button" id="downloadChapbookBtn">Download Zero-JS Chapbook HTML</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">800x520 Radial Glyph &amp; Syllable Cadence</div>
+          <h2>Poetic Fingerprint SVG</h2>
+          <div id="cbFingerprintWrap" style="width:100%;overflow:hidden;border-radius:10px;"></div>
+          <div style="max-height:210px;overflow-y:auto;margin-top:10px;">
+            <table>
+              <thead><tr><th>Line</th><th>Verse Excerpt</th><th class="num">Syl</th><th>Rhyme</th><th class="num">Mean R_100</th></tr></thead>
+              <tbody id="cbCadenceBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: 16-BOOK CORPUS OBSERVATORY & 16x16 D_K MATRIX -->
+    <section id="viewObservatory" class="view">
+      <div class="badges" id="obsKpiBadges" style="margin-bottom:14px;"></div>
+      <div class="card">
+        <div class="card-kicker">Complete 2010-2016 Manuscript Telemetry</div>
+        <h2>Books I-XVI Mathematical Profile (Click Headers to Sort)</h2>
+        <div style="overflow-x:auto;">
+          <table id="obsBooksTable">
+            <thead>
+              <tr>
+                <th data-bcol="book">Book</th>
+                <th data-bcol="title">Collection</th>
+                <th class="num" data-bcol="poem_count">Poems</th>
+                <th class="num" data-bcol="analyzed_words">Words</th>
+                <th class="num" data-bcol="unique_word_types">Unique</th>
+                <th class="num" data-bcol="mean_u_kloster_100">Mean U_K</th>
+                <th class="num" data-bcol="mean_resonance_r_100">Mean R_100</th>
+                <th class="num" data-bcol="chill_peaks_total">Chill Peaks</th>
+                <th class="num" data-bcol="fast_map_crossovers_total">Crossovers</th>
+                <th class="num" data-bcol="book_k_band_0_001_0_05">K_band</th>
+              </tr>
+            </thead>
+            <tbody id="obsBooksBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-kicker">Optimal-Transport Superlevel Geometry</div>
+        <h2>16x16 Cross-Book Kloster Spectral Distance D_K(Book_i, Book_j)</h2>
+        <div style="overflow-x:auto;"><div class="hm-grid" id="obsHeatmap"></div></div>
+        <div id="obsHmReadout" style="margin-top:8px;font-family:var(--font-mono);font-size:0.8rem;color:var(--saffron);">
+          Hover or tap any cell to inspect exact D_K distance between two books.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      let currentTheme = "nocturnal";
+      let audioEnabled = true;
+      let audioCtx = null;
+
+      let catalogData = null;
+      let activeXray = null;
+      let activeWordIdx = 0;
+      let pacerTimer = null;
+      let tapTimes = [];
+      let liveMeterLock = null;
+      let latestKktData = null;
+      let latestCustomXray = null;
+
+      // Live YIN Microphone state
+      let micStream = null;
+      let micAudioCtx = null;
+      let micProcessor = null;
+      let micActive = false;
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("visible");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("visible"), 2600);
+      }
+
+      function playChillChime(r100) {
+        if (!audioEnabled) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const base = 392 + Math.min(240, r100 * 1.9);
+          [1, 1.25, 1.5].forEach((ratio, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = idx === 0 ? "sine" : "triangle";
+            osc.frequency.setValueAtTime(base * ratio, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.032 / (idx + 1), now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.50);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.54);
+          });
+        } catch (_) {}
+      }
+
+      // Pure-JS YIN Fundamental Frequency Estimator (de Cheveigne & Kawahara, 2002)
+      function detectPitchYinJs(samples, sampleRate) {
+        const n = samples.length;
+        if (n < 128) return { f0: null, clarity: 0, rms: 0 };
+        let sq = 0;
+        for (let i = 0; i < n; i++) sq += samples[i] * samples[i];
+        const rms = Math.sqrt(sq / n);
+        if (rms < 0.01) return { f0: null, clarity: 0, rms };
+        const tauMin = Math.max(2, Math.floor(sampleRate / 520));
+        const tauMax = Math.min(Math.floor(n / 2), Math.ceil(sampleRate / 70));
+        const diff = new Float64Array(tauMax + 1);
+        const win = n - tauMax;
+        for (let tau = 1; tau <= tauMax; tau++) {
+          let acc = 0;
+          for (let j = 0; j < win; j++) {
+            const d = samples[j] - samples[j + tau];
+            acc += d * d;
+          }
+          diff[tau] = acc;
+        }
+        const cmndf = new Float64Array(tauMax + 1);
+        cmndf[0] = 1;
+        let run = 0;
+        for (let tau = 1; tau <= tauMax; tau++) {
+          run += diff[tau];
+          cmndf[tau] = run > 1e-15 ? (diff[tau] * tau) / run : 1;
+        }
+        let chosen = -1;
+        for (let tau = tauMin; tau < tauMax; tau++) {
+          if (cmndf[tau] < 0.16) {
+            while (tau + 1 < tauMax && cmndf[tau + 1] < cmndf[tau]) tau++;
+            chosen = tau;
+            break;
+          }
+        }
+        if (chosen === -1) return { f0: null, clarity: 0, rms };
+        return { f0: sampleRate / chosen, clarity: Math.max(0, 1 - cmndf[chosen]), rms };
+      }
+
+      async function toggleYinMic() {
+        const btn = document.getElementById("yinMicBtn");
+        if (micActive) {
+          micActive = false;
+          if (micProcessor) micProcessor.disconnect();
+          if (micStream) micStream.getTracks().forEach(t => t.stop());
+          btn.textContent = "Live YIN Mic: OFF";
+          btn.setAttribute("aria-pressed", "false");
+          document.getElementById("micStatusReadout").textContent = "Prosody Lock: Manuscript Meter";
+          return;
+        }
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          micAudioCtx = new Ctx();
+          const src = micAudioCtx.createMediaStreamSource(micStream);
+          micProcessor = micAudioCtx.createScriptProcessor(2048, 1, 1);
+          src.connect(micProcessor);
+          micProcessor.connect(micAudioCtx.destination);
+          micActive = true;
+          btn.textContent = "Live YIN Mic: ON";
+          btn.setAttribute("aria-pressed", "true");
+          micProcessor.onaudioprocess = e => {
+            if (!micActive) return;
+            const buf = e.inputBuffer.getChannelData(0);
+            const r = detectPitchYinJs(buf, micAudioCtx.sampleRate);
+            if (r.f0) {
+              liveMeterLock = Math.max(0.38, Math.min(0.97, 0.45 + 0.52 * r.clarity));
+              document.getElementById("micStatusReadout").textContent =
+                "Live YIN F0: " + r.f0.toFixed(1) + " Hz . Clarity " + (r.clarity * 100).toFixed(0) + "% . Lock " + liveMeterLock.toFixed(2);
+            }
+          };
+          toast("YIN F0 microphone prosody tracker active.");
+        } catch (err) {
+          toast("Microphone unavailable: " + err.message);
+        }
+      }
+
+      async function apiGet(url) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      }
+
+      async function apiPost(url, payload) {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      }
+
+      function esc(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function switchView(viewId) {
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.setAttribute("aria-selected", String(b.dataset.view === viewId));
+        });
+        document.querySelectorAll(".view").forEach(v => {
+          v.classList.toggle("active", v.id === viewId);
+        });
+        if (viewId === "viewXray") setTimeout(drawResonanceWaveform, 20);
+      }
+
+      async function loadStatusAndCatalog() {
+        const [st, cat] = await Promise.all([
+          apiGet("/api/status"),
+          apiGet("/api/poems?sort=uk")
+        ]);
+        document.getElementById("engineBackendBadge").textContent = "Backend: " + st.backend + " (" + st.boot_ms + "ms boot)";
+        document.getElementById("engineCorpusBadge").textContent =
+          st.books_count + " Books . " + st.poems_count.toLocaleString() + " Poems . " +
+          st.vocab_size.toLocaleString() + " Vocab . " + st.trigram_contexts.toLocaleString() + " Trigrams";
+
+        catalogData = cat;
+        const bSel = document.getElementById("bookFilterSelect");
+        if (bSel.options.length <= 1 && cat.books) {
+          cat.books.forEach(b => {
+            const opt = document.createElement("option");
+            opt.value = String(b.book);
+            opt.textContent = b.roman + ": " + b.title + " (" + b.poem_count + ")";
+            bSel.appendChild(opt);
+          });
+        }
+        renderPoemList(cat.poems);
+        renderObservatory(cat);
+        if (cat.poems.length > 0) {
+          await loadPoemXray(cat.poems[0].global_index);
+        }
+      }
+
+      async function refreshCatalogFilter() {
+        const book = document.getElementById("bookFilterSelect").value;
+        const q = document.getElementById("searchQueryInput").value;
+        const sort = document.getElementById("sortOrderSelect").value;
+        const cat = await apiGet("/api/poems?book=" + encodeURIComponent(book) + "&q=" + encodeURIComponent(q) + "&sort=" + encodeURIComponent(sort));
+        renderPoemList(cat.poems);
+      }
+
+      function renderPoemList(poems) {
+        document.getElementById("matchCountLbl").textContent = poems.length.toLocaleString();
+        const box = document.getElementById("poemListContainer");
+        const activeId = activeXray && activeXray.poem ? activeXray.poem.global_index : -1;
+        box.innerHTML = poems.slice(0, 260).map(p =>
+          "<button type='button' class='poem-item" + (p.global_index === activeId ? " active" : "") + "' data-pid='" + p.global_index + "'>" +
+          "<div class='poem-item-top'><span>" + esc(p.book_roman) + " #" + p.poem_number + "</span><span>U_K " + p.u_kloster_100.toFixed(1) + " | R " + p.resonance_r_mean_100.toFixed(1) + "</span></div>" +
+          "<div class='poem-item-title'>" + esc(p.title_or_first_line || ("Poem " + p.poem_number)) + "</div>" +
+          "<div class='poem-item-meta'>" + p.word_count + " words . " + p.chill_peak_count + " chills" + (p.timestamp ? " . " + esc(p.timestamp) : "") + "</div>" +
+          "</button>"
+        ).join("");
+      }
+
+      async function loadPoemXray(gid) {
+        stopPacer();
+        let url = "/api/poem/" + gid;
+        if (liveMeterLock !== null) url += "?meter_lock=" + liveMeterLock.toFixed(3);
+        const xray = await apiGet(url);
+        applyXrayToStage(xray);
+      }
+
+      function applyXrayToStage(xray) {
+        activeXray = xray;
+        activeWordIdx = 0;
+        const pm = xray.poem || { book_roman: "Custom Studio", book_title: "Live Analysis", poem_number: "-", title_or_first_line: "Custom Verse", path: "live" };
+        const emp = xray.empirical_telemetry;
+        const uk = xray.uniqueness;
+
+        document.querySelectorAll(".poem-item").forEach(el => {
+          el.classList.toggle("active", Number(el.dataset.pid) === pm.global_index);
+        });
+
+        document.getElementById("activePoemBookKicker").textContent =
+          pm.book_roman + " . " + pm.book_title + (pm.timestamp ? " . " + pm.timestamp : "");
+        document.getElementById("activePoemHeading").textContent =
+          (pm.poem_number !== "-" ? "#" + pm.poem_number + " " : "") + (pm.title_or_first_line || "Untitled");
+        document.getElementById("activePoemSubmeta").textContent =
+          emp.word_count + " words (" + uk.unique_word_types + " unique, " + xray.lines.length + " lines, " + uk.indent_tiers + " indent tiers) . " +
+          "Mean empirical S = " + emp.mean_empirical_surprisal_bits.toFixed(2) + " bits . Computed in " + xray.elapsed_ms + " ms via " + xray.backend;
+
+        document.getElementById("poemUkBadge").textContent = "U_K = " + uk.u_kloster_100.toFixed(2);
+        document.getElementById("poemR100Badge").textContent = "Emp R_100 = " + emp.empirical_r_100.toFixed(2);
+        document.getElementById("poemChillsBadge").textContent = "Chill Peaks = " + emp.chill_peak_count;
+        document.getElementById("thm13GateBadge").textContent =
+          uk.metacognition.decision + " (" + Math.round(uk.metacognition.confidence * 100) + "%)";
+
+        // Render interactive 2D-staggered word-chip manuscript
+        const stage = document.getElementById("stanzaStage");
+        stage.innerHTML = "";
+        xray.lines.forEach(ln => {
+          const row = document.createElement("div");
+          row.className = "stanza-line";
+          if (ln.indent_cols > 0) {
+            row.style.paddingLeft = Math.min(12, ln.indent_cols * 0.45).toFixed(2) + "rem";
+          }
+          const num = document.createElement("span");
+          num.className = "line-num";
+          num.textContent = String(ln.line_number).padStart(2, "0");
+          row.appendChild(num);
+
+          ln.word_indices.forEach(wi => {
+            const w = xray.words[wi];
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.dataset.widx = String(wi);
+            btn.className = "word-chip" +
+              (w.chill_peak ? " chill-peak" : "") +
+              (w.leap_regime === "sweet_spot_poetic_turn" ? " turn-token" : "") +
+              (w.fast_map_crossover ? " crossover-token" : "") +
+              (wi === 0 ? " active-word" : "");
+            btn.textContent = w.word;
+            btn.title = "R_100=" + w.r_100 + " | S=" + w.surprisal_bits + "b | Leap=" + w.n400_leap;
+            btn.addEventListener("click", () => selectWord(wi, true));
+            row.appendChild(btn);
+          });
+          stage.appendChild(row);
+        });
+
+        // Render U_K pillars & Braille Voice Crest
+        const p = uk.pillars_100;
+        const pRows = [
+          ["Bandpass Vocabulary Breadth (K_band)", p.freshness_bandpass],
+          ["Goldilocks Surprise & N400 Turns", p.spark_leaps_n400],
+          ["Causal Chiasm Arc & Crossovers", p.trajectory_chiasm_arc],
+          ["Prosodic Cadence & 2D Breath", p.rhythm_voice_music]
+        ];
+        document.getElementById("ukPillarsWrap").innerHTML = pRows.map(([lbl, val]) =>
+          "<div><div class='bar-head'><span>" + lbl + "</span><strong>" + val.toFixed(1) + "%</strong></div>" +
+          "<div class='bar-track'><div class='bar-fill' style='width:" + Math.min(100, val).toFixed(1) + "%'></div></div></div>"
+        ).join("");
+        document.getElementById("brailleCrestBox").textContent =
+          "A_tau Voice Crest\n" + (uk.braille_voice_crest || []).join("\n");
+
+        // Render Kloster D_K Spectral Twins
+        const twins = (xray.neighbors && xray.neighbors.closest) || [];
+        document.getElementById("spectralTwinsList").innerHTML = twins.map(tw =>
+          "<button type='button' class='twin-btn' data-tpid='" + tw.global_index + "'>" +
+          "<div style='display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.71rem;color:var(--saffron);'>" +
+          "<span>" + esc(tw.book_roman) + " #" + tw.poem_number + "</span><span>D_K = " + tw.d_k.toFixed(5) + "</span></div>" +
+          "<div style='font-family:var(--font-serif);margin:2px 0;'>" + esc(tw.title_or_first_line || ("Poem " + tw.poem_number)) + "</div>" +
+          "<div style='font-family:var(--font-mono);font-size:0.69rem;color:var(--text-muted);'>U_K " + tw.u_kloster_100.toFixed(1) + " . " + tw.word_count + "w" +
+          (tw.shared_motifs && tw.shared_motifs.length ? " . motifs: " + esc(tw.shared_motifs.join(", ")) : "") + "</div>" +
+          "</button>"
+        ).join("");
+
+        selectWord(0, false);
+      }
+
+      function selectWord(idx, userClick) {
+        if (!activeXray || !activeXray.words || !activeXray.words.length) return;
+        const words = activeXray.words;
+        activeWordIdx = ((idx % words.length) + words.length) % words.length;
+        const w = words[activeWordIdx];
+
+        document.querySelectorAll("#stanzaStage .word-chip").forEach(btn => {
+          btn.classList.toggle("active-word", Number(btn.dataset.widx) === activeWordIdx);
+        });
+
+        if (userClick && w.chill_peak) playChillChime(w.r_100);
+
+        document.getElementById("inspWordTitle").textContent = "\"" + w.word + "\" (step " + (w.index + 1) + "/" + words.length + ")";
+        document.getElementById("inspMorphSub").textContent =
+          w.morph + " . corpus count: " + w.corpus_occurrences.toLocaleString() + " . context: [" + w.context.join(", ") + "]";
+        document.getElementById("inspPhaseBadge").textContent = "PHASE: " + w.phase;
+        document.getElementById("inspPhaseBadge").className = "badge " + (w.phase === "CRYSTALLIZE" ? "saffron" : "teal");
+
+        document.getElementById("inspR100").textContent = w.r_100.toFixed(2) + (w.chill_peak ? " (Chill Peak)" : "");
+        document.getElementById("inspSurprisal").textContent = w.surprisal_bits.toFixed(2) + " bits";
+        document.getElementById("inspProb").textContent = (w.prob * 100).toFixed(3) + "%";
+        document.getElementById("inspLeap").textContent = w.n400_leap.toLocaleString() + " (" + w.leap_regime.replace(/_/g, " ") + ")";
+        document.getElementById("inspATau").textContent =
+          "A_0.02=" + w.a_tau_0_02 + " | A_0.25=" + w.a_tau_0_25 + (w.fast_map_crossover ? " (+Crossover)" : "");
+        document.getElementById("inspMeterVoice").textContent =
+          w.meter_lock.toFixed(2) + " / " + w.phi_voice.toFixed(2);
+
+        const compBox = document.getElementById("inspCompetitors");
+        if (w.top_competitors && w.top_competitors.length) {
+          compBox.innerHTML = w.top_competitors.map(c =>
+            "<span class='badge'>" + esc(c.word) + " (" + (c.prob * 100).toFixed(2) + "%)</span>"
+          ).join("");
+        } else {
+          compBox.innerHTML = "<span class='badge moss'>Chosen word is #1 corpus argmax (0 higher competitors)</span>";
+        }
+
+        const cp = w.cortical_proxies;
+        [["Stg", cp.stg], ["Dor", cp.dorsal], ["N400", cp.n400], ["Pfc", cp.pfc_dmn], ["Nacc", cp.nacc]].forEach(([k, val]) => {
+          document.getElementById("n" + k).textContent = val + "%";
+          document.getElementById("f" + k).style.width = val + "%";
+        });
+
+        drawResonanceWaveform();
+        renderGoldilocksPhaseSvg();
+      }
+
+      function drawResonanceWaveform() {
+        const canvas = document.getElementById("resonanceCanvas");
+        if (!canvas || !activeXray || !activeXray.words || !activeXray.words.length) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const W = Math.max(260, Math.floor(rect.width));
+        const H = Math.max(150, Math.floor(rect.height));
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, W, H);
+
+        const vellum = currentTheme === "vellum";
+        const padL = 32, padR = 14, padT = 14, padB = 22;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const words = activeXray.words;
+        const n = words.length;
+        const maxA = Math.max(6, ...words.map(w => w.a_tau_0_02));
+
+        ctx.strokeStyle = vellum ? "rgba(85,94,103,0.22)" : "rgba(154,149,133,0.18)";
+        ctx.lineWidth = 1;
+        [0, 50, 100].forEach(val => {
+          const y = padT + ph - (val / 100) * ph;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+          ctx.fillStyle = vellum ? "#555E67" : "#9A9585";
+          ctx.font = "10px monospace";
+          ctx.fillText(String(val), 4, y + 3);
+        });
+
+        const xAt = i => n <= 1 ? padL + pw / 2 : padL + (i / (n - 1)) * pw;
+        const yAtR = r => padT + ph - (Math.min(100, Math.max(0, r)) / 100) * ph;
+        const yAtA = a => padT + ph - (Math.min(maxA, a) / maxA) * ph;
+
+        // Dashed teal A_0.02(p_t) breadth trace
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = vellum ? "#235B70" : "#5DB8D8";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        words.forEach((w, i) => {
+          const x = xAt(i), y = yAtA(w.a_tau_0_02);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        // Saffron R_100(w_t) curve
+        ctx.strokeStyle = vellum ? "#9E6806" : "#D99B26";
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        words.forEach((w, i) => {
+          const x = xAt(i), y = yAtR(w.r_100);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Active cursor & chill dots
+        const xCur = xAt(activeWordIdx);
+        ctx.strokeStyle = vellum ? "rgba(166,28,76,0.5)" : "rgba(217,155,38,0.5)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(xCur, padT); ctx.lineTo(xCur, padT + ph); ctx.stroke();
+
+        words.forEach((w, i) => {
+          if (!w.chill_peak && i !== activeWordIdx && n > 90) return;
+          const x = xAt(i), y = yAtR(w.r_100);
+          ctx.beginPath();
+          ctx.arc(x, y, i === activeWordIdx ? 5.2 : (w.chill_peak ? 3.5 : 2.1), 0, Math.PI * 2);
+          ctx.fillStyle = i === activeWordIdx ? (vellum ? "#A61C4C" : "#ECE8DC") : (w.chill_peak ? "#D63B72" : "#D99B26");
+          ctx.fill();
+        });
+      }
+
+      function renderGoldilocksPhaseSvg() {
+        const wrap = document.getElementById("goldilocksSvgWrap");
+        if (!wrap || !activeXray || !activeXray.words || !activeXray.words.length) return;
+        const vellum = currentTheme === "vellum";
+        const ink = vellum ? "#2B3137" : "#C8C2B0";
+        const grid = vellum ? "#C9C1AE" : "#2C3744";
+        const saffron = vellum ? "#9E6806" : "#D99B26";
+        const carmine = vellum ? "#A61C4C" : "#D63B72";
+        const teal = vellum ? "#235B70" : "#5DB8D8";
+        const moss = vellum ? "#2F682B" : "#5C9E57";
+
+        const sStar = 6.8, W = 310, H = 185, padL = 28, padR = 10, padT = 12, padB = 26;
+        const pw = W - padL - padR, ph = H - padT - padB, maxS = 16.0, maxG = 7.6;
+
+        let svg = "<svg viewBox='0 0 " + W + " " + H + "' role='img' aria-label='Goldilocks Surprisal Phase Portrait'>";
+        const b1 = padL + ((sStar * 0.45) / maxS) * pw;
+        const b2 = padL + (Math.min(maxS, sStar * 1.65) / maxS) * pw;
+        svg += "<rect x='" + b1.toFixed(1) + "' y='" + padT + "' width='" + (b2 - b1).toFixed(1) + "' height='" + ph + "' fill='" + moss + "' opacity='0.13'/>";
+
+        const pts = [];
+        for (let i = 0; i <= 64; i++) {
+          const sv = (i / 64) * maxS;
+          const gv = sv * Math.exp(1 - sv / sStar);
+          const x = padL + (sv / maxS) * pw;
+          const y = padT + ph - (gv / maxG) * ph;
+          pts.push((i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1));
+        }
+        svg += "<line x1='" + padL + "' y1='" + (padT + ph) + "' x2='" + (W - padR) + "' y2='" + (padT + ph) + "' stroke='" + grid + "'/>";
+        svg += "<path d='" + pts.join(" ") + "' fill='none' stroke='" + saffron + "' stroke-width='2.1'/>";
+
+        // Plot poem words onto the Goldilocks curve
+        activeXray.words.slice(0, 220).forEach((w, idx) => {
+          const sv = Math.min(maxS, w.surprisal_bits);
+          const gv = (w.r_100 / 100) * maxG;
+          const x = padL + (sv / maxS) * pw;
+          const y = padT + ph - Math.min(ph, (gv / maxG) * ph);
+          if (idx !== activeWordIdx) {
+            svg += "<circle cx='" + x.toFixed(1) + "' cy='" + y.toFixed(1) + "' r='" + (w.chill_peak ? "2.8" : "1.9") + "' fill='" + (w.chill_peak ? carmine : teal) + "' opacity='0.72'/>";
+          }
+        });
+        const aw = activeXray.words[activeWordIdx];
+        if (aw) {
+          const sv = Math.min(maxS, aw.surprisal_bits);
+          const gv = (aw.r_100 / 100) * maxG;
+          const x = padL + (sv / maxS) * pw;
+          const y = padT + ph - Math.min(ph, (gv / maxG) * ph);
+          svg += "<circle cx='" + x.toFixed(1) + "' cy='" + y.toFixed(1) + "' r='5.2' fill='" + saffron + "' stroke='#ECE8DC' stroke-width='1.3'/>";
+          svg += "<text x='" + padL + "' y='" + (H - 6) + "' fill='" + ink + "' font-size='9.5' font-family='monospace'>\"" + esc(aw.word.slice(0, 12)) + "\": S=" + aw.surprisal_bits.toFixed(2) + "b | R_100=" + aw.r_100.toFixed(1) + "</text>";
+        }
+        svg += "</svg>";
+        wrap.innerHTML = svg;
+      }
+
+      // Pacer & Beat-Tap controls
+      function stopPacer() {
+        if (pacerTimer) { clearInterval(pacerTimer); pacerTimer = null; }
+        document.getElementById("pacerPlayBtn").textContent = "Play Pacer";
+      }
+
+      function startPacer() {
+        stopPacer();
+        if (!activeXray || !activeXray.words || !activeXray.words.length) return;
+        const wpm = Number(document.getElementById("wpmSlider").value) || 132;
+        document.getElementById("pacerPlayBtn").textContent = "Pause Pacer";
+        pacerTimer = setInterval(() => {
+          if (activeWordIdx + 1 >= activeXray.words.length) {
+            selectWord(0, true);
+            stopPacer();
+          } else {
+            selectWord(activeWordIdx + 1, true);
+          }
+        }, Math.round(60000 / wpm));
+      }
+
+      async function registerBeatTap() {
+        const now = performance.now();
+        tapTimes.push(now);
+        if (tapTimes.length > 7) tapTimes.shift();
+        if (tapTimes.length >= 3) {
+          const ivs = [];
+          for (let i = 1; i < tapTimes.length; i++) ivs.push(tapTimes[i] - tapTimes[i - 1]);
+          const mean = ivs.reduce((a, b) => a + b, 0) / ivs.length;
+          const vari = ivs.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / ivs.length;
+          const cv = Math.sqrt(vari) / Math.max(1, mean);
+          const bpm = Math.round(60000 / Math.max(160, Math.min(2200, mean)));
+          liveMeterLock = Math.max(0.32, Math.min(0.98, Math.exp(-1.45 * cv)));
+          document.getElementById("micStatusReadout").textContent =
+            "Beat-Tap Prosody Lock: " + bpm + " BPM . exp(-lam*H_meter) = " + liveMeterLock.toFixed(2);
+          if (activeXray && activeXray.poem && activeXray.poem.global_index) {
+            const keep = (activeWordIdx + 1) % activeXray.words.length;
+            const refreshed = await apiGet("/api/poem/" + activeXray.poem.global_index + "?meter_lock=" + liveMeterLock.toFixed(3));
+            applyXrayToStage(refreshed);
+            selectWord(keep, true);
+            return;
+          }
+        }
+        selectWord(activeWordIdx + 1, true);
+      }
+
+      // VIEW 2: Bandpass KKT Lab
+      async function runBandpassLab() {
+        const ctxText = document.getElementById("kktContextInput").value;
+        const alpha = parseFloat(document.getElementById("slAlpha").value) || 1.75;
+        const lam = parseFloat(document.getElementById("slLam").value) || 0.35;
+        const tauMax = parseFloat(document.getElementById("slTauMax").value) || 0.20;
+        const tau = parseFloat(document.getElementById("slTau").value) || 0.05;
+
+        document.getElementById("lblAlpha").textContent = alpha.toFixed(2);
+        document.getElementById("lblLam").textContent = lam.toFixed(2);
+        document.getElementById("lblTauMax").textContent = tauMax.toFixed(2);
+        document.getElementById("lblTau").textContent = tau.toFixed(3);
+
+        const data = await apiPost("/api/bandpass", {
+          context_text: ctxText, alpha, lam, tau_max: tauMax, candidate_pool: 16, synthesize_steps: 7
+        });
+        latestKktData = data;
+        const k = data.kkt_solution;
+        const cands = data.candidates;
+        const pStarArr = cands.map(c => c.p_star);
+        const pSoftArr = cands.map(c => c.p_softmax);
+        const aTauStar = pStarArr.filter(p => p > tau).length;
+        const aTauSoft = pSoftArr.filter(p => p > tau).length;
+
+        document.getElementById("kktSummaryStrip").innerHTML =
+          "<span class='badge saffron'>Solver: " + esc(k.backend) + "</span>" +
+          "<span class='badge teal'>Context: [" + esc(data.context.join(", ")) + "]</span>" +
+          "<span class='badge'>mu* = " + k.mu_star.toFixed(4) + "</span>" +
+          "<span class='badge'>KKT Residual = " + Number(k.kkt_residual).toExponential(2) + "</span>" +
+          "<span class='badge moss'>Bandpass Tail Leak = " + (k.tail_leak * 100).toFixed(2) + "%</span>" +
+          "<span class='badge carmine'>Softmax Tail Leak = " + ((k.softmax_tail_leak || 0) * 100).toFixed(1) + "%</span>" +
+          "<span class='badge teal'>Support A_0(p*) = " + k.support_size + " (Capped = " + k.capped_count + ")</span>";
+
+        const vellum = currentTheme === "vellum";
+        const ink = vellum ? "#2B3137" : "#C8C2B0";
+        const grid = vellum ? "#C9C1AE" : "#2C3744";
+        const saffron = vellum ? "#9E6806" : "#D99B26";
+        const teal = vellum ? "#235B70" : "#5DB8D8";
+        const carmine = vellum ? "#A61C4C" : "#D63B72";
+
+        // 1. Bars SVG
+        const W = 380, H = 230, padL = 34, padR = 10, padT = 14, padB = 56;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const maxY = Math.max(0.35, k.tau_max + 0.06, ...pSoftArr);
+        const bw = pw / cands.length;
+        let bSvg = "<svg viewBox='0 0 " + W + " " + H + "' role='img' aria-label='Bandpass p*(x) vs Softmax'>";
+        [0, 0.15, 0.30, 0.45].forEach(gy => {
+          if (gy <= maxY) {
+            const yy = padT + ph - (gy / maxY) * ph;
+            bSvg += "<line x1='" + padL + "' y1='" + yy.toFixed(1) + "' x2='" + (W - padR) + "' y2='" + yy.toFixed(1) + "' stroke='" + grid + "'/>";
+            bSvg += "<text x='3' y='" + (yy + 3).toFixed(1) + "' fill='" + ink + "' font-size='8.5' font-family='monospace'>" + gy.toFixed(2) + "</text>";
+          }
+        });
+        const yCap = padT + ph - (Math.min(maxY, k.tau_max) / maxY) * ph;
+        bSvg += "<line x1='" + padL + "' y1='" + yCap.toFixed(1) + "' x2='" + (W - padR) + "' y2='" + yCap.toFixed(1) + "' stroke='" + carmine + "' stroke-dasharray='4,3' stroke-width='1.3'/>";
+        cands.forEach((c, i) => {
+          const gx = padL + i * bw;
+          const hk = (c.p_star / maxY) * ph;
+          const hs = (c.p_softmax / maxY) * ph;
+          bSvg += "<rect x='" + (gx + 1.5).toFixed(1) + "' y='" + (padT + ph - hk).toFixed(1) + "' width='" + Math.max(3, bw * 0.42).toFixed(1) + "' height='" + Math.max(0.5, hk).toFixed(1) + "' fill='" + saffron + "' rx='1.5'/>";
+          bSvg += "<rect x='" + (gx + 1.5 + bw * 0.45).toFixed(1) + "' y='" + (padT + ph - hs).toFixed(1) + "' width='" + Math.max(3, bw * 0.38).toFixed(1) + "' height='" + Math.max(0.5, hs).toFixed(1) + "' fill='" + teal + "' opacity='0.75' rx='1.5'/>";
+          bSvg += "<text transform='translate(" + (gx + bw * 0.45).toFixed(1) + "," + (padT + ph + 10) + ") rotate(42)' fill='" + ink + "' font-size='8.2' font-family='monospace'>" + esc(c.word.slice(0, 9)) + "</text>";
+        });
+        bSvg += "</svg>";
+        document.getElementById("kktBarsSvg").innerHTML = bSvg;
+
+        // 2. Right-Continuous Staircase A_tau SVG
+        const maxTauAx = Math.max(0.35, k.tau_max + 0.08);
+        const maxCnt = cands.length;
+        let sSvg = "<svg viewBox='0 0 " + W + " " + H + "' role='img' aria-label='Accessible Volume Staircase'>";
+        [0, 4, 8, 12, 16].forEach(cnt => {
+          if (cnt <= maxCnt) {
+            const yy = padT + ph - (cnt / maxCnt) * ph;
+            sSvg += "<line x1='" + padL + "' y1='" + yy.toFixed(1) + "' x2='" + (W - padR) + "' y2='" + yy.toFixed(1) + "' stroke='" + grid + "'/>";
+            sSvg += "<text x='6' y='" + (yy + 3).toFixed(1) + "' fill='" + ink + "' font-size='8.5' font-family='monospace'>" + cnt + "</text>";
+          }
+        });
+        const stepPath = arr => {
+          const pts = [];
+          for (let s = 0; s <= 80; s++) {
+            const tv = (s / 80) * maxTauAx;
+            const c = arr.filter(v => v > tv).length;
+            const xx = padL + (tv / maxTauAx) * pw;
+            const yy = padT + ph - (c / maxCnt) * ph;
+            pts.push((s === 0 ? "M" : "L") + xx.toFixed(1) + "," + yy.toFixed(1));
+          }
+          return pts.join(" ");
+        };
+        sSvg += "<path d='" + stepPath(pSoftArr) + "' fill='none' stroke='" + teal + "' stroke-width='1.7' stroke-dasharray='4,3'/>";
+        sSvg += "<path d='" + stepPath(pStarArr) + "' fill='none' stroke='" + saffron + "' stroke-width='2.4'/>";
+        const xTau = padL + (Math.min(maxTauAx, tau) / maxTauAx) * pw;
+        const yTau = padT + ph - (aTauStar / maxCnt) * ph;
+        sSvg += "<line x1='" + xTau.toFixed(1) + "' y1='" + padT + "' x2='" + xTau.toFixed(1) + "' y2='" + (padT + ph) + "' stroke='" + carmine + "'/>";
+        sSvg += "<circle cx='" + xTau.toFixed(1) + "' cy='" + yTau.toFixed(1) + "' r='4.4' fill='" + carmine + "'/>";
+        sSvg += "<text x='" + padL + "' y='" + (H - 12) + "' fill='" + ink + "' font-size='9' font-family='monospace'>tau=" + tau.toFixed(3) + " | A_tau(p*)=" + aTauStar + " vs Softmax=" + aTauSoft + "</text>";
+        sSvg += "</svg>";
+        document.getElementById("kktStairSvg").innerHTML = sSvg;
+
+        // 3. Trajectory preview
+        const tr = data.trajectory_preview;
+        document.getElementById("kktTrajBox").textContent = "\"" + tr.line + "\"";
+        document.getElementById("kktTrajTable").innerHTML = tr.steps.map(st =>
+          "<tr><td>" + st.step + "</td><td><span class='badge " + (st.phase === "Crystallize" ? "saffron" : "teal") + "'>" + st.phase + "</span></td>" +
+          "<td><strong>" + esc(st.word) + "</strong></td><td class='num'>" + (st.p_star * 100).toFixed(1) + "%</td><td class='num'>" + st.surprisal_bits.toFixed(2) + "</td></tr>"
+        ).join("");
+      }
+
+      // VIEW 3: Custom Verse & Chapbook Studio
+      async function refreshChapbookView(sendToStage) {
+        const title = document.getElementById("cbTitleInput").value.trim() || "Untitled Verse";
+        const collection = document.getElementById("cbCollectionInput").value.trim() || "Collected Poems";
+        const body = document.getElementById("cbBodyInput").value;
+        const xray = await apiPost("/api/analyze", { text: body, title, collection });
+        latestCustomXray = xray;
+        document.getElementById("cbFingerprintWrap").innerHTML = xray.fingerprint_svg || "";
+        const svgEl = document.querySelector("#cbFingerprintWrap svg");
+        if (svgEl) { svgEl.style.width = "100%"; svgEl.style.height = "auto"; }
+
+        document.getElementById("cbCadenceBody").innerHTML = (xray.lines || []).filter(l => l.syllables > 0).map(l =>
+          "<tr><td><code>" + l.line_number + "</code></td><td>" + esc(l.raw.slice(0, 40)) + "</td>" +
+          "<td class='num'>" + l.syllables + "</td><td><span class='badge saffron'>" + esc(l.rhyme_tag) + "</span></td>" +
+          "<td class='num'>" + l.mean_r_100.toFixed(1) + "</td></tr>"
+        ).join("");
+
+        if (sendToStage && !xray.empty) {
+          xray.poem = { global_index: 0, book_roman: collection, book_title: "Live Custom Analysis", poem_number: "Custom", title_or_first_line: title };
+          applyXrayToStage(xray);
+          switchView("viewXray");
+          toast("Evaluated custom verse against the 10,651-word corpus and loaded into Live Pacer.");
+        }
+      }
+
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast("Downloaded " + filename);
+      }
+
+      // VIEW 4: 16-Book Observatory
+      let obsSortCol = "book", obsAsc = true;
+      function renderObservatory(cat) {
+        const s = cat.corpus_summary || {};
+        if (!s.books_count) return;
+        document.getElementById("obsKpiBadges").innerHTML = [
+          ["Books", s.books_count],
+          ["Poems", s.poems_count.toLocaleString()],
+          ["Body Words", s.analyzed_body_words.toLocaleString()],
+          ["Unique Types", s.corpus_unique_word_types.toLocaleString()],
+          ["Mean U_K(W)", s.mean_u_kloster_100_all.toFixed(2) + " / 100"],
+          ["Mean R_100", s.mean_resonance_r_100_all.toFixed(2) + " / 100"],
+          ["Chill Peaks", s.total_chill_peaks.toLocaleString()],
+          ["Fast-Map Crossovers", s.total_fast_map_crossovers.toLocaleString()]
+        ].map(([k, v]) => "<span class='badge saffron'>" + k + ": " + v + "</span>").join("");
+
+        renderObsBooksTable();
+
+        const dk = cat.cross_book_dk_matrix;
+        if (!dk || !dk.matrix) return;
+        const maxD = Math.max(0.01, ...dk.matrix.flat());
+        let html = "<div style='font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);text-align:center;'>D_K</div>";
+        dk.book_labels.forEach(l => {
+          html += "<div style='font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);text-align:center;'>" + l.replace("Book ", "") + "</div>";
+        });
+        dk.matrix.forEach((row, i) => {
+          html += "<div style='font-family:var(--font-mono);font-size:0.72rem;color:var(--text-secondary);display:flex;align-items:center;'>" + dk.book_labels[i] + "</div>";
+          row.forEach((val, j) => {
+            const ratio = val / maxD;
+            const r = Math.round(22 + ratio * 188);
+            const g = Math.round(82 + (1 - ratio) * 85);
+            const b = Math.round(115 + (1 - ratio) * 55);
+            const bg = i === j ? "#12171D" : "rgb(" + r + "," + g + "," + b + ")";
+            html += "<div class='hm-cell' data-i='" + i + "' data-j='" + j + "' style='background:" + bg + "'>" + (i === j ? "0" : val.toFixed(2)) + "</div>";
+          });
+        });
+        const hm = document.getElementById("obsHeatmap");
+        hm.innerHTML = html;
+        hm.addEventListener("mouseover", e => {
+          const c = e.target.closest(".hm-cell");
+          if (!c) return;
+          const i = Number(c.dataset.i), j = Number(c.dataset.j);
+          document.getElementById("obsHmReadout").textContent =
+            dk.book_labels[i] + " (" + dk.book_titles[i] + ") vs " + dk.book_labels[j] + " (" + dk.book_titles[j] + "): exact D_K = " + dk.matrix[i][j].toFixed(5);
+        });
+      }
+
+      function renderObsBooksTable() {
+        if (!catalogData || !catalogData.books) return;
+        const rows = [...catalogData.books].sort((a, b) => {
+          const va = a[obsSortCol], vb = b[obsSortCol];
+          if (typeof va === "string") return obsAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+          return obsAsc ? va - vb : vb - va;
+        });
+        document.getElementById("obsBooksBody").innerHTML = rows.map(b =>
+          "<tr data-jumpbook='" + b.book + "' style='cursor:pointer;'>" +
+          "<td><strong>" + b.roman + "</strong></td><td>" + esc(b.title) + "</td>" +
+          "<td class='num'>" + b.poem_count + "</td><td class='num'>" + b.analyzed_words.toLocaleString() + "</td>" +
+          "<td class='num'>" + b.unique_word_types.toLocaleString() + "</td>" +
+          "<td class='num'>" + b.mean_u_kloster_100.toFixed(2) + "</td>" +
+          "<td class='num'>" + b.mean_resonance_r_100.toFixed(2) + "</td>" +
+          "<td class='num'>" + b.chill_peaks_total.toLocaleString() + "</td>" +
+          "<td class='num'>" + b.fast_map_crossovers_total.toLocaleString() + "</td>" +
+          "<td class='num'>" + b.book_k_band_0_001_0_05.toFixed(4) + "</td></tr>"
+        ).join("");
+      }
+
+      // Wire events
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchView(btn.dataset.view));
+      });
+
+      document.getElementById("themeToggleBtn").addEventListener("click", function () {
+        currentTheme = currentTheme === "nocturnal" ? "vellum" : "nocturnal";
+        document.documentElement.setAttribute("data-theme", currentTheme);
+        this.textContent = currentTheme === "vellum" ? "Nocturnal Mode" : "Vellum Mode";
+        drawResonanceWaveform();
+        renderGoldilocksPhaseSvg();
+        if (latestKktData) runBandpassLab();
+      });
+
+      document.getElementById("audioToggleBtn").addEventListener("click", function () {
+        audioEnabled = !audioEnabled;
+        this.textContent = audioEnabled ? "Chimes: ON" : "Chimes: OFF";
+        this.setAttribute("aria-pressed", String(audioEnabled));
+      });
+
+      document.getElementById("bookFilterSelect").addEventListener("change", refreshCatalogFilter);
+      document.getElementById("sortOrderSelect").addEventListener("change", refreshCatalogFilter);
+      let searchDebounce = null;
+      document.getElementById("searchQueryInput").addEventListener("input", () => {
+        clearTimeout(searchDebounce);
+        searchDebounce = setTimeout(refreshCatalogFilter, 180);
+      });
+
+      document.getElementById("poemListContainer").addEventListener("click", e => {
+        const item = e.target.closest(".poem-item");
+        if (item) loadPoemXray(Number(item.dataset.pid));
+      });
+
+      document.getElementById("spectralTwinsList").addEventListener("click", e => {
+        const item = e.target.closest(".twin-btn");
+        if (item) loadPoemXray(Number(item.dataset.tpid));
+      });
+
+      document.getElementById("pacerPlayBtn").addEventListener("click", () => {
+        if (pacerTimer) stopPacer(); else startPacer();
+      });
+      document.getElementById("pacerPrevBtn").addEventListener("click", () => { stopPacer(); selectWord(activeWordIdx - 1, true); });
+      document.getElementById("pacerNextBtn").addEventListener("click", () => { stopPacer(); selectWord(activeWordIdx + 1, true); });
+      document.getElementById("beatTapBtn").addEventListener("click", registerBeatTap);
+      document.getElementById("yinMicBtn").addEventListener("click", toggleYinMic);
+      document.getElementById("wpmSlider").addEventListener("input", function () {
+        document.getElementById("wpmLbl").textContent = this.value;
+        if (pacerTimer) startPacer();
+      });
+
+      document.getElementById("resonanceCanvas").addEventListener("click", function (e) {
+        if (!activeXray || !activeXray.words || !activeXray.words.length) return;
+        const rect = this.getBoundingClientRect();
+        const padL = 32, padR = 14;
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR)));
+        const idx = Math.round(ratio * (activeXray.words.length - 1));
+        stopPacer();
+        selectWord(idx, true);
+      });
+
+      window.addEventListener("keydown", e => {
+        const tag = (e.target && e.target.tagName || "").toLowerCase();
+        if (e.code === "Space" && tag !== "input" && tag !== "textarea" && tag !== "select" && tag !== "button") {
+          e.preventDefault();
+          registerBeatTap();
+        }
+      });
+
+      document.getElementById("inspectInKktBtn").addEventListener("click", () => {
+        if (!activeXray || !activeXray.words || !activeXray.words.length) return;
+        const sliceWords = activeXray.words.slice(Math.max(0, activeWordIdx - 7), activeWordIdx).map(w => w.word);
+        document.getElementById("kktContextInput").value = sliceWords.join(" ") || activeXray.words[0].word;
+        switchView("viewBandpass");
+        runBandpassLab();
+      });
+
+      document.getElementById("openInChapbookBtn").addEventListener("click", () => {
+        if (!activeXray) return;
+        const pm = activeXray.poem || {};
+        document.getElementById("cbTitleInput").value = (pm.poem_number && pm.poem_number !== "-" ? "#" + pm.poem_number + " " : "") + (pm.title_or_first_line || "Archival Poem");
+        document.getElementById("cbCollectionInput").value = (pm.book_roman || "Collected Poems") + (pm.book_title ? ": " + pm.book_title : "");
+        document.getElementById("cbEpigraphInput").value = pm.timestamp ? ("Manuscript date: " + pm.timestamp) : "";
+        document.getElementById("cbBodyInput").value = (activeXray.lines || []).map(l => l.raw).join("\n");
+        switchView("viewChapbook");
+        refreshChapbookView(false);
+      });
+
+      const KKT_PRESETS = {
+        diverge: [2.20, 0.85, 0.18, 0.04],
+        balanced: [1.75, 0.35, 0.22, 0.05],
+        crystallize: [1.50, 0.25, 0.55, 0.08],
+        closure: [1.35, 0.18, 0.82, 0.12]
+      };
+      document.querySelectorAll("[data-kktpreset]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const [a, l, tm, t] = KKT_PRESETS[btn.dataset.kktpreset] || KKT_PRESETS.balanced;
+          document.getElementById("slAlpha").value = a;
+          document.getElementById("slLam").value = l;
+          document.getElementById("slTauMax").value = tm;
+          document.getElementById("slTau").value = t;
+          runBandpassLab();
+        });
+      });
+      ["slAlpha", "slLam", "slTauMax", "slTau"].forEach(id => {
+        document.getElementById(id).addEventListener("input", runBandpassLab);
+      });
+      document.getElementById("runKktBtn").addEventListener("click", runBandpassLab);
+      document.getElementById("appendSampleWordBtn").addEventListener("click", () => {
+        if (!latestKktData || !latestKktData.candidates) return;
+        const cands = latestKktData.candidates;
+        const r = Math.random();
+        let acc = 0, chosen = cands[0];
+        for (const c of cands) {
+          acc += c.p_star;
+          if (r <= acc && c.p_star > 0) { chosen = c; break; }
+        }
+        const inp = document.getElementById("kktContextInput");
+        inp.value = inp.value.trim() + " " + chosen.word;
+        playChillChime(65);
+        toast("Sampled \"" + chosen.word + "\" from p*(x) (" + (chosen.p_star * 100).toFixed(1) + "%)");
+        runBandpassLab();
+      });
+
+      document.getElementById("runCustomXrayBtn").addEventListener("click", () => refreshChapbookView(true));
+      document.getElementById("refreshGlyphBtn").addEventListener("click", () => refreshChapbookView(false));
+      document.getElementById("downloadSvgBtn").addEventListener("click", async () => {
+        if (!latestCustomXray) await refreshChapbookView(false);
+        const slug = (document.getElementById("cbTitleInput").value || "poem").toLowerCase().replace(/[^a-z0-9]+/g, "_") || "poem";
+        downloadFile(latestCustomXray.fingerprint_svg, slug + "_fingerprint.svg", "image/svg+xml;charset=utf-8");
+      });
+      document.getElementById("downloadChapbookBtn").addEventListener("click", async () => {
+        const title = document.getElementById("cbTitleInput").value.trim() || "Untitled Verse";
+        const collection = document.getElementById("cbCollectionInput").value.trim() || "Collected Poems";
+        const epigraph = document.getElementById("cbEpigraphInput").value.trim();
+        const body = document.getElementById("cbBodyInput").value;
+        const res = await apiPost("/api/chapbook", { title, collection, epigraph, body });
+        const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "chapbook";
+        downloadFile(res.html, slug + "_zero_js_chapbook.html", "text/html;charset=utf-8");
+      });
+
+      document.getElementById("obsBooksTable").querySelectorAll("th[data-bcol]").forEach(th => {
+        th.addEventListener("click", () => {
+          const c = th.dataset.bcol;
+          if (obsSortCol === c) obsAsc = !obsAsc;
+          else { obsSortCol = c; obsAsc = (c === "book" || c === "title"); }
+          renderObsBooksTable();
+        });
+      });
+      document.getElementById("obsBooksBody").addEventListener("click", e => {
+        const tr = e.target.closest("tr[data-jumpbook]");
+        if (!tr) return;
+        document.getElementById("bookFilterSelect").value = tr.dataset.jumpbook;
+        switchView("viewXray");
+        refreshCatalogFilter();
+      });
+
+      window.addEventListener("resize", drawResonanceWaveform);
+
+      // Boot live workbench
+      loadStatusAndCatalog().then(() => {
+        runBandpassLab();
+        refreshChapbookView(false);
+      }).catch(err => {
+        toast("Engine error: " + err.message);
+      });
+    })();
+  </script>
+</body>
+</html>

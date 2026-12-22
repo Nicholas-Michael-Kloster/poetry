@@ -125,8 +125,12 @@ def test_sympy_symbolic_proofs():
 
 
 def test_rust_cdylib_parity_if_built():
-    so_path = REPO_ROOT / "analysis" / "rust" / "target" / "debug" / "libpoetic_resonance_engine.so"
-    if not so_path.exists():
+    cands = [
+        REPO_ROOT / "analysis" / "rust" / "target" / "release" / "libpoetic_resonance_engine.so",
+        REPO_ROOT / "analysis" / "rust" / "target" / "debug" / "libpoetic_resonance_engine.so",
+    ]
+    so_path = next((p for p in cands if p.exists()), None)
+    if so_path is None:
         pytest.skip("Rust cdylib not built yet")
     lib = ctypes.CDLL(str(so_path))
     lib.zoe_compute_token_resonance_f64.argtypes = [ctypes.c_double] * 4
@@ -135,6 +139,70 @@ def test_rust_cdylib_parity_if_built():
         rust_val = lib.zoe_compute_token_resonance_f64(s, hm, dh, pv)
         py_val = compute_token_resonance(s, hm, dh, pv)
         assert abs(rust_val - py_val) < 1e-12
+
+
+def test_live_poetic_corpus_engine_and_http_api():
+    import threading
+    import urllib.request
+    from analysis.poetry_math.live_engine import PoeticCorpusEngine
+    from analysis.poetry_math.server import create_engine_server
+
+    eng = PoeticCorpusEngine(REPO_ROOT)
+    st = eng.status()
+    assert st["poems_count"] == 1136
+    assert st["vocab_size"] >= 10600
+
+    xray = eng.xray_poem(53)
+    assert xray["empty"] is False
+    assert xray["empirical_telemetry"]["word_count"] == 160
+    assert len(xray["words"]) == 160
+    assert "cortical_proxies" in xray["words"][0]
+    assert "<svg" in xray["fingerprint_svg"]
+    assert len(xray["neighbors"]["closest"]) == 8
+
+    bp = eng.solve_live_bandpass("My Father never taught me to be a", alpha=1.75, lam=0.35, tau_max=0.18)
+    assert bp["kkt_solution"]["tail_leak"] == 0.0
+    assert bp["kkt_solution"]["kkt_residual"] < 1e-10
+    assert len(bp["trajectory_preview"]["words"]) == 6
+
+    chap = eng.compile_zero_js_chapbook(
+        title="Test Folio",
+        collection="Book I",
+        epigraph="Archival test",
+        body="Quiet,\n  Autumn leaves,\n    rustle.",
+    )
+    assert "<script" not in chap["html"].lower()
+    assert "<svg" in chap["html"]
+    assert "\u2014" not in chap["html"]
+
+    if eng.rust.active:
+        samples = [0.5 * math.sin(2.0 * math.pi * 220.0 * i / 44100.0) for i in range(2048)]
+        yin = eng.rust.detect_pitch_yin(samples, sample_rate=44100.0)
+        assert yin["f0_hz"] is not None and abs(yin["f0_hz"] - 220.0) < 0.5
+        assert yin["clarity"] > 0.95
+
+    httpd, _ = create_engine_server(host="127.0.0.1", port=0, repo_root=REPO_ROOT)
+    port = httpd.server_address[1]
+    th = threading.Thread(target=httpd.serve_forever, daemon=True)
+    th.start()
+    try:
+        wb_html = urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5).read().decode("utf-8")
+        assert "Accessible-Volume Poetic Resonance Engine" in wb_html
+        api_st = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/api/status", timeout=5).read())
+        assert api_st["poems_count"] == 1136
+        api_p = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/api/poem/1", timeout=5).read())
+        assert api_p["poem"]["global_index"] == 1
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/bandpass",
+            data=json.dumps({"context_text": "How many floors can you"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        api_bp = json.loads(urllib.request.urlopen(req, timeout=5).read())
+        assert api_bp["kkt_solution"]["tail_leak"] == 0.0
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
 
 
 def test_corpus_analysis_artifacts_and_cli():
