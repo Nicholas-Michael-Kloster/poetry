@@ -1,0 +1,9 @@
+[package]
+name = "poetic-resonance-engine"
+version = "1.0.0"
+edition = "2021"
+description = "Zero-dependency Rust Poetic Resonance R(w), R_tau(w), Accessible Volume A_tau(p), N400 Leap, Fast-Map Crossover, and Bandpass KKT Diverge-to-Crystallize engine."
+
+[lib]
+name = "poetic_resonance_engine"
+crate-type = ["rlib", "cdylib"]

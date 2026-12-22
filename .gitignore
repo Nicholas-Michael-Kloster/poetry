@@ -7,6 +7,8 @@ scratch/
 .work_transcribe/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+analysis/rust/target/
 .DS_Store
 Thumbs.db
 .env

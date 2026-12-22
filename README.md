@@ -8,7 +8,10 @@ Complete Master Archival Digital Edition of sixteen handwritten poetry notebooks
 
 - [`Collected_Poems_Books_I-XVI.md`](Collected_Poems_Books_I-XVI.md) - Unified single-file Master Archival Digital Edition spanning Books I-XVI
 - [`AUDIT_REPORT.md`](AUDIT_REPORT.md) - Automated multi-source reconciliation manifest, SHA-256 checksums, and Superset Union recoveries
+- [`MATHEMATICAL_ANALYSIS.md`](MATHEMATICAL_ANALYSIS.md) - Corpus-wide Poetic Resonance (`R(w)`, `R_tau(w)`) and Kloster Word Uniqueness (`U_K(W)`) report across all 1,136 poems and 16x16 cross-book spectral distance `D_K`
 - [`metadata/index.json`](metadata/index.json) - Machine-readable catalog of every poem (`book`, `poem_number`, `manuscript_heading`, `title_or_first_line`, `timestamp`, `word_count`, `sha256`, `path`)
+- [`metadata/mathematical_analysis.json`](metadata/mathematical_analysis.json) - Full per-poem and per-book mathematical telemetry JSON (`U_K(W)`, `R_100`, `R_tau`, Chill Peaks, N400 leaps, Fast-Map Crossovers, and 16x16 `D_K` matrix)
+- [`analysis/`](analysis/) - Unified pure-Python engine (`analysis/poetry_math/`), zero-dependency Rust crate (`analysis/rust/`), SymPy symbolic proofs, `pytest` suite, and single-file zero-CDN interactive studio ([`analysis/web/poetry-math-studio.html`](analysis/web/poetry-math-studio.html))
 - [`collections/`](collections/) - Sixteen numbered collection directories (`01` through `16`), each containing a complete book `README.md` manuscript and individual `poems/NNN.md` files
 
 ## Book Index (Books I-XVI)
