@@ -343,75 +343,50 @@ def render_markdown_report(data: dict[str, Any]) -> str:
     dk = data["cross_book_dk_matrix"]
 
     lines: list[str] = [
-        "# Mathematical Analysis: Poetic Resonance & Word Uniqueness (Books I-XVI)",
+        "# Results Across All 1,136 Poems (Books I-XVI, 2010-2016)",
         "",
-        "This report summarizes the **Poetic Resonance (`R(w)`, `R_tau(w)`)**, **Word Uniqueness (`U_K(W)`)**, and **Kloster Spectral Distance (`D_K`)** measurements across all `1,136` poems in *Collected Poems (Books I-XVI, 2010-2016)* by Nicholas Michael Kloster.",
+        "Scores across all `16` notebooks in [`collections/`](collections/), computed locally with `./poetry-engine corpus`.",
         "",
-        "Every number below is computed locally from the verbatim poem files in `collections/` (stripping only the leading markdown heading `## N` of each file) via `./poetry-engine corpus`.",
+        "## 1. Summary",
         "",
-        "## 1. Core Equations",
-        "",
-        "1. **Accessible Volume, Bandpass Breadth & Kloster Distance:**",
-        "   ```text",
-        "   A_tau(p) = |{x in X : p(x) > tau}| = sum_{x in X} 1[p(x) > tau]",
-        "   K_band(p; tau_min, tau_max) = int_{tau_min}^{tau_max} A_tau(p) d(tau)",
-        "   D_K(p, q) = int_0^1 |A_tau(p) - A_tau(q)| d(tau)",
-        "   ```",
-        "2. **Poetic Resonance `R(w)` & Two-Threshold Functional `R_tau(w)` (`S* = 6.8` bits):**",
-        "   ```text",
-        "   R(w) = exp(-lambda * H_meter) * [S * exp(1 - S / S*)] * DeltaH_sem * (1 + gamma * Phi_voice)",
-        "   R_tau(w) = sum_t exp(-lambda * H_meter(t)) * (S_t * exp(-S_t / S*))",
-        "              * max(0, A_tau(p_{t-1}) - A_tau(p_t) + 1[A_{tau_high}(p_t) >= 1]) * (1 + gamma * Phi_voice(w_t))",
-        "   Leap(w_t) = A_{p_t(w_t)}(p_t)   (N400 Competitor Leap)",
-        "   ```",
-        "3. **Word Uniqueness `U_K(W)` (`0..100`) with Finite-Sample U-Statistic Confidence Factor `C_meta(W)`:**",
-        "   ```text",
-        "   M2_hat^(U)(c; T) = sum_x c(x)(c(x) - 1) / (T * (T - 1)),    E[M2_hat^(U)] = M_2(p)",
-        "   U_K(W) = 100 * C_meta(W) * (0.30 * K_band_norm + 0.30 * G_N400_norm + 0.20 * X_arc_norm + 0.20 * Phi_voice_norm)",
-        "   ```",
-        "",
-        "## 2. Corpus Summary (Books I-XVI)",
-        "",
-        "| Metric | Measured Value |",
+        "| Measure | Value |",
         "|---|---:|",
-        f"| Books Analyzed | {s['books_count']} |",
-        f"| Poems Analyzed | {s['poems_count']:,} |",
-        f"| Analyzed Poem Body Words | {s['analyzed_body_words']:,} |",
-        f"| Distinct Corpus Word Types | {s['corpus_unique_word_types']:,} |",
-        f"| Confident-Length Poems (Sample-Size Gate) | {s['confident_sample_poems']:,} ({s['confident_sample_pct']}%) |",
-        f"| Mean `U_K(W)` (All 1,136 Poems) | {s['mean_u_kloster_100_all']:.2f} / 100 |",
-        f"| Mean `U_K(W)` (Confident-Sample Poems) | {s['mean_u_kloster_100_confident']:.2f} / 100 |",
-        f"| Mean Poetic Resonance `R_100(w)` | {s['mean_resonance_r_100_all']:.2f} / 100 |",
-        f"| Cumulative Accessible-Volume Functional `R_tau` | {s['total_r_tau_corpus']:,.2f} |",
-        f"| Total Goldilocks Chill Peaks Detected | {s['total_chill_peaks']:,} |",
-        f"| Total Fast-Map Crossovers Detected | {s['total_fast_map_crossovers']:,} |",
-        f"| N400 Sweet-Spot Poetic Turns (5..50 competitors) | {s['corpus_n400_distribution_pct']['sweet_spot_turn']:.2f}% |",
-        f"| N400 Conventional Bridges (1..4 competitors) | {s['corpus_n400_distribution_pct']['conventional_bridge']:.2f}% |",
-        f"| N400 Cliche / Echo Steps | {s['corpus_n400_distribution_pct']['cliche']:.2f}% |",
-        f"| Summary SHA-256 Digest | `{data['summary_sha256'][:24]}...` |",
+        f"| Notebooks | {s['books_count']} |",
+        f"| Poems | {s['poems_count']:,} |",
+        f"| Total Poem Words Scored | {s['analyzed_body_words']:,} |",
+        f"| Unique Words | {s['corpus_unique_word_types']:,} |",
+        f"| Full-Confidence Poems (Long Enough to Score Reliably) | {s['confident_sample_poems']:,} ({s['confident_sample_pct']}%) |",
+        f"| Average Originality `U_K` (All Poems) | {s['mean_u_kloster_100_all']:.2f} / 100 |",
+        f"| Average Originality `U_K` (Full-Confidence Poems) | {s['mean_u_kloster_100_confident']:.2f} / 100 |",
+        f"| Average Line Resonance `R_100` | {s['mean_resonance_r_100_all']:.2f} / 100 |",
+        f"| Creative Turns (`5-50` More-Probable Words Skipped) | {s['corpus_n400_distribution_pct']['sweet_spot_turn']:.2f}% |",
+        f"| Normal Connecting Words (`1-4` More-Probable Words) | {s['corpus_n400_distribution_pct']['conventional_bridge']:.2f}% |",
+        f"| Most-Predictable Word Choices (`0` More-Probable Words) | {s['corpus_n400_distribution_pct']['cliche']:.2f}% |",
+        f"| High-Resonance Line Peaks | {s['total_chill_peaks']:,} |",
+        f"| Open-to-Focused Line Shifts | {s['total_fast_map_crossovers']:,} |",
         "",
-        "## 3. Book-by-Book Mathematical Profile",
+        "## 2. Scores by Notebook",
         "",
-        "| Book | Collection | Poems | Words | Unique Types | Mean `U_K` | Mean `R_100` | Chill Peaks | Crossovers | `K_band` |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Book | Title | Poems | Words | Unique Words | Mean `U_K` | Mean `R_100` | Line Peaks | `K_band` |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
 
     for b in books:
         lines.append(
             f"| {b['roman']} | {b['title']} | {b['poem_count']} | {b['analyzed_words']:,} | "
             f"{b['unique_word_types']:,} | {b['mean_u_kloster_100']:.2f} | {b['mean_resonance_r_100']:.2f} | "
-            f"{b['chill_peaks_total']:,} | {b['fast_map_crossovers_total']:,} | {b['book_k_band_0_001_0_05']:.4f} |"
+            f"{b['chill_peaks_total']:,} | {b['book_k_band_0_001_0_05']:.4f} |"
         )
 
     lines.extend([
         "",
-        "## 4. Cross-Book Kloster Spectral Distance `D_K(Book_i, Book_j)`",
+        "## 3. Style Distance Between Notebooks (`D_K`)",
         "",
-        "Exact Optimal-Transport spectral distance `D_K(p, q) = int_0^1 |A_tau(p) - A_tau(q)| d(tau)` between each book's empirical word distribution reveals structural proximity across the 2010-2016 manuscripts.",
+        "Smaller `D_K` means two notebooks share a closer word-frequency profile (`0` = identical).",
         "",
-        "### Closest Book Pairs (Smallest `D_K`)",
+        "### Closest Pairs",
         "",
-        "| Book A | Book B | Exact `D_K` |",
+        "| Book A | Book B | `D_K` |",
         "|---|---|---:|",
     ])
     for pair in dk["closest_pairs"]:
@@ -419,9 +394,9 @@ def render_markdown_report(data: dict[str, Any]) -> str:
 
     lines.extend([
         "",
-        "### Most Divergent Book Pairs (Largest `D_K`)",
+        "### Most Different Pairs",
         "",
-        "| Book A | Book B | Exact `D_K` |",
+        "| Book A | Book B | `D_K` |",
         "|---|---|---:|",
     ])
     for pair in dk["farthest_pairs"]:
@@ -429,51 +404,43 @@ def render_markdown_report(data: dict[str, Any]) -> str:
 
     lines.extend([
         "",
-        "## 5. Highest-Scoring Confident-Sample Poems",
+        "## 4. Highest-Scoring Poems",
         "",
-        "### Top 10 by Unified Word Uniqueness `U_K(W)`",
+        "### Top 10 by Whole-Poem Originality (`U_K`)",
         "",
-        "| Rank | Book | Poem | Opening / Title | Words | `U_K(W)` | `R_100` | Chill Peaks |",
-        "|---:|---|---|---|---:|---:|---:|---:|",
+        "| Rank | Book | Poem | Opening Line / Title | Words | `U_K` | `R_100` |",
+        "|---:|---|---|---|---:|---:|---:|",
     ])
     for rank, p in enumerate(data["top_15_uniqueness_confident"][:10], start=1):
         label = _md_escape(p["title_or_first_line"] or f"Poem {p['poem_number']}")
         lines.append(
             f"| {rank} | {p['roman']} | [#{p['poem_number']}]({p['path']}) | {label} | "
-            f"{p['word_count']} | {p['u_kloster_100']:.2f} | {p['resonance_r_mean_100']:.2f} | {p['chill_peak_count']} |"
+            f"{p['word_count']} | {p['u_kloster_100']:.2f} | {p['resonance_r_mean_100']:.2f} |"
         )
 
     lines.extend([
         "",
-        "### Top 10 by Poetic Resonance `R_100(w)`",
+        "### Top 10 by Line Resonance (`R_100`)",
         "",
-        "| Rank | Book | Poem | Opening / Title | Words | `R_100` | `U_K(W)` | Chill Peaks |",
-        "|---:|---|---|---|---:|---:|---:|---:|",
+        "| Rank | Book | Poem | Opening Line / Title | Words | `R_100` | `U_K` |",
+        "|---:|---|---|---|---:|---:|---:|",
     ])
     for rank, p in enumerate(data["top_15_resonance_confident"][:10], start=1):
         label = _md_escape(p["title_or_first_line"] or f"Poem {p['poem_number']}")
         lines.append(
             f"| {rank} | {p['roman']} | [#{p['poem_number']}]({p['path']}) | {label} | "
-            f"{p['word_count']} | {p['resonance_r_mean_100']:.2f} | {p['u_kloster_100']:.2f} | {p['chill_peak_count']} |"
+            f"{p['word_count']} | {p['resonance_r_mean_100']:.2f} | {p['u_kloster_100']:.2f} |"
         )
 
     lines.extend([
         "",
-        "## 6. Reproducibility & Verification",
+        "## 5. Recompute Everything",
         "",
         "```bash",
-        "# Recompute all 1,136 poems and regenerate JSON + Markdown telemetry",
-        "python3 -m analysis.poetry_math corpus --write",
-        "",
-        "# Verify closed-form symbolic identities via SymPy",
-        "python3 -m analysis.poetry_math prove --json",
-        "",
-        "# Run Python unit tests and Rust parity suite",
-        "pytest analysis/tests/test_poetry_math.py -v",
-        "cargo test --manifest-path analysis/rust/Cargo.toml",
+        "./poetry-engine corpus --write",
         "```",
         "",
-        "Complete per-poem records and the full 16x16 `D_K` distance matrix live in [`metadata/mathematical_analysis.json`](metadata/mathematical_analysis.json), and the standalone interactive calculator and corpus explorer lives in [`analysis/web/poetry-math-studio.html`](analysis/web/poetry-math-studio.html).",
+        "Per-poem JSON data and the full `16x16` `D_K` matrix are in [`metadata/mathematical_analysis.json`](metadata/mathematical_analysis.json).",
         "",
     ])
     return "\n".join(lines)

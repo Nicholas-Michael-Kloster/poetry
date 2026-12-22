@@ -1,140 +1,131 @@
-# Collected Poems (Books I-XVI, 2010-2016) & Poetic Resonance Engine
+# Can Math Tell a Real Line of Poetry from a Cliche?
 
-**Nicholas Michael Kloster**
+Most people treat poetry as pure gut feeling that cannot be measured. AI language models make the opposite mistake: turn randomness down and they repeat safe cliches; turn randomness up and they leak probability into thousands of weak, off-target words.
 
-This repository pairs `1,136` verbatim poems written between 2010 and 2016 (`16` notebooks, `120,996` words) with a Python and Rust engine that measures how poetry works mathematically.
+Good writing lives in the narrow band between those two traps: a word that surprises you, still makes immediate sense in the sentence, and lands on the rhythm of the line.
+
+Here, five equations measure and control that middle band across **1,136 unedited first-draft poems** (`16` handwritten and Smith Corona typewritten notebooks, `120,996` words, `2010-2016`), paired with a local web studio where you can X-ray any poem in the archive or paste in your own writing.
+
+### See How It Works on One Line
+
+Open [Book I, Poem #53](collections/01-2010-2012-poetry-notebook/poems/053.md):
+
+> *My Father never taught me to be a man.*  
+> *&nbsp;&nbsp;Maybe he forgot. Maybe he forgot .*  
+> *So I **learned** my own way.*
+
+When the engine reaches **`So I ...`**, it checks every word across all `16` notebooks (`10,651` unique words) against that exact context:
+
+* **What standard autocomplete expects next:** *`am`* (`4.7%`), *`can`* (`4.5%`), *`lay`* (`2.6%`), *`sit`* (`2.3%`), *`will`* (`2.0%`), *`could`* (`1.7%`).
+* **What the poem actually does:** **`learned`** skips past **`151` more predictable words** while locking into the rhythm of the line (`80.8%` meter lock), driving the line's resonance score up to **`51.0 / 100`**.
+
+You can click any word in any of the `1,136` poems to run that same X-ray, filter out cliches and random noise on next-word choices, or test your own drafts.
 
 ---
 
-## Why This Exists & How the Math Combines with Poetry
+## Why You Might Care
 
-* **For AI & Language Model Researchers:** Standard LLM sampling (temperature, top-$k$, top-$p$) struggles with a basic tradeoff: either it repeats safe cliches, or it drifts into incoherent low-probability noise. The **Accessible Volume** operator $A_\tau(p)$ and **Bandpass KKT** policy $p^*(x)$ solve this directly by capping cliches above $\tau_{\max}$ and cutting off tail noise below $\tau_{\min}$ (`0.0%` tail leak), keeping generation in the creative middle band.
-* **For Computational Linguists & Digital Humanities Scholars:** Most literary analysis relies on basic word counts. This repository provides a real-world, `1,136`-poem (`120,996`-word) benchmark showing how human first-draft poetry balances predictability, surprise, and meter.
-* **For Writers & Poets:** It acts as an X-ray for craft, pinpointing where a line falls into a predictable cliche (`0` viable alternatives), where it makes a genuine poetic turn (`5..50` alternatives), and how rhythm interacts with word choice.
+* **If you write poetry or prose:** Paste a draft into the local studio to spot flat cliches, see where a line makes a real turn, check syllable rhythm, and export a clean printable HTML chapbook.
+* **If you build with LLMs:** Replace standard temperature / top-$p$ sampling with the middle-band filter `p*`, which cuts weak tail noise to **`0.00%`** while capping obvious cliches so one predictable word cannot dominate.
+* **If you study language or style:** Explore six years of raw human first drafts (`2010-2016`) instead of synthetic AI text or heavily edited anthology samples.
+
+---
+
+## Inside the Studio
+
+### 1. Word-by-Word X-Ray
+![Word-by-Word X-Ray](assets/screenshots/01-live-xray-word-simplex.png)
+
+Click any word (here, **`learned`** in Poem `#53`) to see how predictable it was, which common words the writer skipped past, and how resonance (gold) and open word options (teal) move across the poem.
+
+### 2. Poem Score & Closest Matches
+![Originality Breakdown and Closest Matches](assets/screenshots/02-uk-pillars-braille-twins.png)
+
+Breaks a poem's `0-100` originality score into vocabulary range, surprise, structure, and rhythm, and pulls up the closest matching poems from across all `16` notebooks.
+
+### 3. Cliche & Noise Filter (`p*` vs. Standard AI Softmax)
+![Cliche and Noise Filter](assets/screenshots/03-bandpass-kkt-variational-lab.png)
+
+Standard AI softmax (teal) wastes `22.3%` of its probability on thousands of weak tail words. The middle-band filter `p*` (gold) cuts tail waste to `0.00%` and caps dominant choices at `20%`.
+
+### 4. Draft & Print Your Own Work
+![Draft and Print Studio](assets/screenshots/04-chapbook-fingerprint-vellum.png)
+
+Write or paste your own poem in dark or light mode to score it live, inspect syllable and rhyme patterns line by line, and download a printable HTML chapbook.
+
+### 5. Six Years of Notebooks Compared
+![16 Notebooks Compared](assets/screenshots/05-books-observatory-dk-heatmap.png)
+
+Compares all `16` notebooks side by side and maps how close or far apart each book is in style from `2010` to `2016`.
+
+---
+
+## How the Five Equations Work
 
 At every word $w_t$ in a poem:
-1. The engine computes the conditional probability distribution $p_t$ over the `10,651`-word lexicon from the `1,136`-poem corpus.
-2. **Accessible Volume ($A_\tau(p_t)$)** counts how many competing words sit above probability threshold $\tau$.
-3. **N400 Leap ($A_{p_t(w_t)}(p_t)$)** counts how many words were more probable than the word actually chosen (`0` = cliche, `5..50` = poetic turn).
-4. **Poetic Resonance ($R(w)$)** multiplies that surprisal (peaking at Goldilocks $S^* = 6.8$ bits) by meter regularity ($\exp(-\lambda H_{\text{meter}})$), semantic shift ($\Delta H_{\text{sem}}$), and vocal texture ($\Phi_{\text{voice}}$).
-5. **Word Uniqueness ($U_K$) & Kloster Distance ($D_K$)** aggregate those distributions across whole poems and all `16` books to map how style evolved from `2010` to `2016`.
 
-In short: the poetry gives the math a real, unedited human benchmark, and the math gives the poetry a formal, reproducible way to measure originality and craft.
+1. **Viable Options ($A_\tau$):** Counts how many words make sense at this spot in the line above a probability cutoff $\tau$, instead of blurring everything into a single entropy average.
+2. **Surprise Rank ($\operatorname{Leap}$):** Counts how many words were *more* predictable than the word chosen (`0` = most obvious word, `1-4` = normal connecting words, `5-50` = creative turns, `50+` = deep imagery leaps).
+3. **Middle-Band Filter ($p^*$):** Reshapes word probabilities so dominant cliches hit a ceiling ($\tau_{\max}$) and weak low-probability tail words drop to exact zero (`0%` noise leak).
+4. **Line Resonance ($R$):** Multiplies word surprise (peaking near `6.8 bits`, roughly 1-in-110 odds) by rhythm steadiness, shift in meaning, and word sound.
+5. **Originality & Style Distance ($U_K$, $D_K$):** $U_K$ scores a full poem from `0 to 100` (adjusted for length so tiny fragments are not over-rated), while $D_K$ measures the exact style gap between any two poems or notebooks.
 
-### What Each Equation Does
-
-| Operator | Core Formula | What It Answers |
+| Measure | Formula | What It Tells You |
 |---|---|---|
-| **Accessible Volume** $A_\tau(p)$ | $A_\tau(p) = \sum_{x \in V} \mathbf{1}[p(x) > \tau]$ | How many real, viable word choices exist at this spot in a line above threshold $\tau$? |
-| **N400 Leap** $A_{p_t(w_t)}(p_t)$ | $\operatorname{Leap}(w_t) = \lvert\{x \in V : p_t(x) > p_t(w_t)\}\rvert$ | How many common words were more probable than the word actually written (`0` = cliche, `5..50` = poetic turn)? |
-| **Bandpass KKT Policy** $p_t^*(x)$ | $p_t^*(x) = \operatorname{clip}\!\left(\left[\frac{(\alpha-1)(Q_t(x)-\mu_t^*)}{\alpha\lambda_t}\right]_+^{\frac{1}{\alpha-1}}, 0, \tau_{\max,t}\right)$ | How do we re-weight word probabilities so cliches above $\tau_{\max}$ are capped and weak tail noise drops to `0.0%`? |
-| **Poetic Resonance** $R(w)$ | $R(w) = e^{-\lambda H_{\text{meter}}}\!\left[S\,e^{1-S/S^*}\right]\Delta H_{\text{sem}}(1+\gamma\Phi_{\text{voice}})$ | Does this line hit the sweet spot where word surprise ($S^* = 6.8$ bits), rhythm, meaning shift, and vocal sound align? |
-| **Word Uniqueness & Distance** $U_K(W), D_K(p,q)$ | $D_K(p,q) = \int_0^1 \lvert A_\tau(p) - A_\tau(q)\rvert\,d\tau$ | How lexically original is a whole poem (`0..100`, adjusted for poem length), and how close in style are any two poems or books? |
-
----
-
-## Quickstart
-
-### 1. Read the Poems
-* **Browse by notebook:** Open [`collections/`](collections/) to read any of the `16` chronological collections individually.
-* **Read straight through:** Open [`Collected_Poems_Books_I-XVI.md`](Collected_Poems_Books_I-XVI.md) for the complete single-file edition (`1,136` poems).
-
-### 2. Run the Live Studio & CLI
-Requires Python `3.10+` with zero third-party `pip` packages. If Rust (`cargo`) is installed, `./poetry-engine` compiles the native Rust library automatically; otherwise it runs in pure Python.
-
-```bash
-git clone https://github.com/Nicholas-Michael-Kloster/poetry.git
-cd poetry
-
-# Launch the local web studio at http://127.0.0.1:8790/
-./poetry-engine --open
-```
-
-Run any calculation directly from the terminal:
-
-```bash
-# Word-by-word X-ray and closest matching poems for Poem #53
-./poetry-engine xray --poem-id 53
-
-# Solve the Bandpass KKT word distribution p*(x) after a line prefix
-./poetry-engine bandpass --text "My Father never taught me to be a"
-
-# Score any poem or text file for Word Uniqueness U_K and Resonance R(w)
-./poetry-engine score --file collections/01-2010-2012-poetry-notebook/poems/001.md
-
-# Measure stylistic distance D_K between two books
-./poetry-engine compare \
-  collections/03-amaranthine/README.md \
-  collections/07-many-poems-many-days-mostly-nights/README.md
-
-# Export a printable, zero-JavaScript HTML chapbook with a Poetic Fingerprint SVG
-./poetry-engine chapbook --poem-id 53 --out poem53_chapbook.html
-```
-
-To use the calculator offline without starting a local server, open [`analysis/web/poetry-math-studio.html`](analysis/web/poetry-math-studio.html) directly in a browser.
-
----
-
-## Inside the Web Studio
-
-### 1. Word-by-Word Poem X-Ray
-![Word-by-Word Poem X-Ray](assets/screenshots/01-live-xray-word-simplex.png)
-
-Select any of the `1,136` poems and click any word (such as `"learned"` in Book I `#53`) to inspect its probability in context, how many common words it bypassed (`N400 Leap`), and which corpus words were expected instead (`am`, `can`, `lay`, `sit`, `will`, `could`). The gold and teal traces plot line-by-line resonance (`R_100`) and open word choices (`A_{0.02}`) across the poem.
-
-### 2. Originality Breakdown & Closest Twin Poems
-![Originality Breakdown and Closest Twin Poems](assets/screenshots/02-uk-pillars-braille-twins.png)
-
-Breaks a poem's `U_K(W)` score into vocabulary breadth, surprise balance, structural arc, and line cadence, with a sample-size check so short fragments are not over-scored. The right panel finds the closest matching poems across all `16` notebooks using Kloster Distance `D_K`.
-
-### 3. Bandpass KKT Word-Choice Lab (`p*(x)` vs. Standard Softmax)
-![Bandpass KKT Word-Choice Lab](assets/screenshots/03-bandpass-kkt-variational-lab.png)
-
-Compares the Bandpass KKT distribution `p*(x)` (gold) against standard LLM softmax (teal) at any line prefix. Standard softmax leaks `22.3%` of its probability mass into weak tail words, whereas `p*(x)` cuts tail leak to `0.00%` and caps dominant cliches at `tau_max = 0.20`.
-
-### 4. Custom Poem Editor, Fingerprint SVG & Printable Chapbook
-![Custom Poem Editor and Chapbook Compiler](assets/screenshots/04-chapbook-fingerprint-vellum.png)
-
-Draft or paste your own verse in dark or light mode to score it live against the `10,651`-word lexicon and inspect syllable and rhyme cadence per line. Export an `800x520` radial SVG fingerprint or download a standalone, zero-JavaScript HTML chapbook ready to print.
-
-### 5. 16-Book Corpus Summary & Stylistic Distance Map
-![16-Book Summary and Distance Heatmap](assets/screenshots/05-books-observatory-dk-heatmap.png)
-
-Compares all `16` notebooks side by side and maps the `16x16` stylistic distance matrix `D_K(Book_i, Book_j)` across the `2010-2016` archive.
+| **Viable Options** ($A_\tau$) | $A_\tau(p) = \sum_x \mathbf{1}[p(x) > \tau]$ | How many real word choices exist above cutoff $\tau$ |
+| **Surprise Rank** ($\operatorname{Leap}$) | $\operatorname{Leap}(w_t) = \lvert\{x : p_t(x) > p_t(w_t)\}\rvert$ | How many words were more predictable than $w_t$ |
+| **Middle-Band Filter** ($p^*$) | $p_t^*(x) = \operatorname{clip}\!\left(\left[\frac{(\alpha-1)(Q_t(x)-\mu_t^*)}{\alpha\lambda_t}\right]_+^{\frac{1}{\alpha-1}}, 0, \tau_{\max}\right)$ | Caps cliches at $\tau_{\max}$ and cuts weak tail words to `0` |
+| **Line Resonance** ($R$) | $R(w) = e^{-\lambda H_{\text{meter}}}\!\left[S\,e^{1-S/S^*}\right]\Delta H_{\text{sem}}(1+\gamma\Phi_{\text{voice}})$ | How surprise ($S^* = 6.8$ bits), rhythm, meaning, and sound align |
+| **Style Distance** ($D_K$) | $D_K(p,q) = \int_0^1 \lvert A_\tau(p) - A_\tau(q)\rvert\,d\tau$ | Style gap between two poems or books (`0` = identical) |
 
 ---
 
 ## What 1,136 First-Draft Poems Show
 
-Running the engine across six years of unedited first-draft notebooks ([`MATHEMATICAL_ANALYSIS.md`](MATHEMATICAL_ANALYSIS.md)) surfaces four concrete patterns:
+Full notebook tables and top-10 poem rankings are in [`MATHEMATICAL_ANALYSIS.md`](MATHEMATICAL_ANALYSIS.md).
 
-1. **Poetic Turns Balance Grammatical Bridges:** Across `122,849` tokenized poem words, `46.74%` of word choices land in the poetic-turn zone (`5..50` more-probable competitors), `51.86%` serve as syntactic bridges (`1..4` competitors), and only `1.40%` repeat top-1 cliches.
-2. **Consistent Originality Across Length:** `96.3%` of the archive (`1,094 / 1,136` poems) clears the finite-sample confidence threshold, averaging `U_K(W) = 66.14 / 100` (`67.25 / 100` on confident-length poems) and `R_100 = 26.34 / 100`.
-3. **Style Distance Matches Real Writing Periods:** Without using dates, Kloster Distance `D_K` identifies contemporaneous `2012-2013` notebooks *AMARANTHINE* (Book III) and *Many Poems, Many Days, Mostly Nights* (Book VII) as the closest pair (`D_K = 0.06331`), and compact `27`-poem *Copper Wire* (Book IV) vs. `121`-poem *Everything Is Singular* (Book VIII) as the farthest (`D_K = 0.52314`).
-4. **Top-Scoring Poem in the Archive:** Book I [`#53`](collections/01-2010-2012-poetry-notebook/poems/053.md) (*"My Father never taught me to be a man."*, `160` words) ranks highest among confident-length poems at `U_K(W) = 84.55 / 100`.
+1. **Almost half of all words jump past the obvious choices:** Across `122,849` scored words, `46.7%` land in the `5-50` creative-turn band, `51.9%` are normal connecting words (`1-4` alternatives), and only `1.4%` pick the single most predictable word.
+2. **Average poem originality is `66.1 / 100`** (`67.3 / 100` on full-length poems). Highest-scoring poem: Book I [`#53`](collections/01-2010-2012-poetry-notebook/poems/053.md) (*"My Father never taught me to be a man."*, `84.6 / 100`).
+3. **The math groups notebooks from the same period without seeing dates:** Two `2012-2013` notebooks, *AMARANTHINE* (Book III) and *Many Poems, Many Days, Mostly Nights* (Book VII), score closest in style (`D_K = 0.063`), while short `27`-poem *Copper Wire* (Book IV) and `121`-poem *Everything Is Singular* (Book VIII) sit farthest apart (`D_K = 0.523`).
 
 ---
 
-## Repository Structure
+## Run It Yourself (or Just Read the Poems)
 
-```text
-poetry/
-├── collections/                     # Books I-XVI (16 notebooks, 1,136 verbatim poem files)
-├── Collected_Poems_Books_I-XVI.md   # Complete single-file edition of all 16 books
-├── poetry-engine                    # One-command launcher for the web studio and CLI
-├── analysis/                        # Python + Rust math & prosody engine, web studio, and tests
-├── MATHEMATICAL_ANALYSIS.md         # Full book-by-book metrics, top poems, and D_K distance tables
-├── metadata/                        # Machine-readable poem index (SHA-256) and corpus metrics JSON
-└── assets/screenshots/              # Web studio screenshots
+### Read the Notebooks Here on GitHub
+* **Browse all 16 notebooks individually:** [`collections/`](collections/)
+* **Read all 1,136 poems in one file:** [`Collected_Poems_Books_I-XVI.md`](Collected_Poems_Books_I-XVI.md)
+
+### Launch the Local Studio
+Requires Python `3.10+` with zero external `pip` packages (automatically compiles the optional Rust core when `cargo` is installed):
+
+```bash
+git clone https://github.com/Nicholas-Michael-Kloster/poetry.git
+cd poetry
+
+# Start the local studio at http://127.0.0.1:8790/ and open your browser
+./poetry-engine --open
 ```
 
+Command-line shortcuts:
+
+```bash
+./poetry-engine xray --poem-id 53
+./poetry-engine bandpass --text "My Father never taught me to be a"
+./poetry-engine score --file collections/01-2010-2012-poetry-notebook/poems/001.md
+./poetry-engine compare collections/03-amaranthine/README.md collections/07-many-poems-many-days-mostly-nights/README.md
+./poetry-engine chapbook --poem-id 53 --out poem53_chapbook.html
+```
+
+For quick offline scoring without starting a server, open [`analysis/web/poetry-math-studio.html`](analysis/web/poetry-math-studio.html) directly in a browser.
+
 ---
 
-## Books I-XVI (2010-2016)
+## The Sixteen Notebooks (2010-2016)
 
-Original spellings, typewriter spacing, contractions, punctuation, `[?]` transcription markers, dates, and staggered 2D line indentations are preserved verbatim from the physical notebooks.
+Original spellings, typewriter spacing, dates, `[?]` unclear-word markers, and page indentations match the physical pages.
 
-| Book | Collection | Written | Poems | Words | Mean `U_K` | Mean `R_100` | Directory |
+| Book | Title | Written | Poems | Words | `U_K` | `R_100` | Folder |
 |---|---|---|---:|---:|---:|---:|---|
 | Book I | 2010-2012 Poetry Notebook | Dec 31, 2010 - Jun 6, 2012 | 106 | 15,124 | 69.91 | 27.78 | [`collections/01-2010-2012-poetry-notebook/`](collections/01-2010-2012-poetry-notebook/) |
 | Book II | Alley Sick Mut | Dec 2 - Dec 23, 2012 | 59 | 4,299 | 65.14 | 26.27 | [`collections/02-alley-sick-mut/`](collections/02-alley-sick-mut/) |
@@ -152,11 +143,24 @@ Original spellings, typewriter spacing, contractions, punctuation, `[?]` transcr
 | Book XIV | The Savage and The Child | Nov 13 - Nov 30, 2016 | 105 | 6,435 | 63.23 | 25.48 | [`collections/14-the-savage-and-the-child/`](collections/14-the-savage-and-the-child/) |
 | Book XV | Sarajevo | 2016 | 32 | 6,668 | 71.63 | 26.78 | [`collections/15-sarajevo/`](collections/15-sarajevo/) |
 | Book XVI | The Briefcase | Mar 3 - Aug 29, 2012 | 118 | 28,408 | 72.50 | 27.36 | [`collections/16-the-briefcase/`](collections/16-the-briefcase/) |
-| **Total** | **Books I-XVI Complete Corpus** | **2010 - 2016** | **1,136** | **120,996** | **66.14** | **26.34** | [`Collected_Poems_Books_I-XVI.md`](Collected_Poems_Books_I-XVI.md) |
+| **Total** | **All Sixteen Notebooks** | **2010 - 2016** | **1,136** | **120,996** | **66.14** | **26.34** | [`Collected_Poems_Books_I-XVI.md`](Collected_Poems_Books_I-XVI.md) |
+
+### Folder Map
+
+```text
+poetry/
+├── collections/                     # 16 notebooks (Books I-XVI), 1,136 poem files
+├── Collected_Poems_Books_I-XVI.md   # All 1,136 poems in one file
+├── poetry-engine                    # Launcher for the web studio and CLI
+├── analysis/                        # Python + Rust math engine, web UI, and tests
+├── MATHEMATICAL_ANALYSIS.md         # Book-by-book scores, rankings, and style distances
+├── metadata/                        # JSON poem index (SHA-256) and precomputed scores
+└── assets/screenshots/              # Web studio screenshots
+```
 
 ---
 
-## Running Tests
+## Tests & License
 
 ```bash
 cargo test --manifest-path analysis/rust/Cargo.toml
@@ -164,9 +168,7 @@ pytest analysis/tests/test_poetry_math.py -v
 ./poetry-engine prove --json
 ```
 
-## Author & License
-
 **Nicholas Michael Kloster**
 
-- **Literary Corpus (`collections/`, `Collected_Poems_Books_I-XVI.md`):** Copyright (c) 2010-2026 Nicholas Michael Kloster. All Rights Reserved. No part of these literary works may be reproduced, distributed, trained upon, or adapted without explicit written permission from the author.
-- **Mathematical & Prosodic Engine (`analysis/`, `poetry-engine`):** Copyright (c) 2026 Nicholas Michael Kloster. Provided for local research, literary analysis, and educational verification.
+- **Poems (`collections/`, `Collected_Poems_Books_I-XVI.md`):** Copyright (c) 2010-2026 Nicholas Michael Kloster. All Rights Reserved. No part of these literary works may be reproduced, distributed, trained upon, or adapted without written permission from the author.
+- **Engine (`analysis/`, `poetry-engine`):** Copyright (c) 2026 Nicholas Michael Kloster. Available for local research, literary analysis, and educational use.

@@ -1,22 +1,9 @@
-# Collected Poems: Books I-XVI (2010-2016)
+# Books I-XVI (2010-2016)
 
-**Nicholas Michael Kloster**
+Sixteen handwritten notebooks and Smith Corona typewritten collections by Nicholas Michael Kloster (`1,136` poems, `120,996` words). Original spellings, spacing, dates, `[?]` unclear-word markers, and line indentations match the physical pages.
 
-This directory contains sixteen poetry notebooks and typewritten collections written between December 2010 and November 2016 (`1,136` poems and prose pieces, `120,996` words).
-
-## How Each Book Is Organized
-
-Every numbered folder contains:
-- `README.md` - The complete notebook in reading order, opening with a brief physical description of the original journal or manuscript pages.
-- `poems/001.md` ... `poems/NNN.md` - Individual files for each poem, indexed and SHA-256 checksummed in [`../metadata/index.json`](../metadata/index.json).
-
-To read all sixteen books in a single file, open [`../Collected_Poems_Books_I-XVI.md`](../Collected_Poems_Books_I-XVI.md).
-
-## Editorial Note
-
-All manuscripts are transcribed verbatim from the original notebooks and Smith Corona typewritten sheets. Authorial spellings, contractions, punctuation, timestamps, `[?]` illegible-word markers, and staggered 2D visual line indentations are preserved as written.
-
-## Notebook Directory
+- **Read all 16 books in one file:** [`../Collected_Poems_Books_I-XVI.md`](../Collected_Poems_Books_I-XVI.md)
+- **Inside each folder:** `README.md` has the complete notebook in reading order; `poems/` has each poem in its own numbered file.
 
 | Book | Title | Written | Poems | Words | Folder |
 |---|---|---|---:|---:|---|
