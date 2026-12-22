@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "accessible-volume-poetic-resonance"
 version = "1.0.0"
-description = "1,136 original poems across 16 notebooks (2010-2016), plus a local web app and math engine that scores word choice, rhythm, cliches, and style in any text."
+description = "Math engine and local web studio that analyzes word choice, rhythm, cliches, and style in poetry and AI text, paired with an original poetry archive."
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [

@@ -4,7 +4,7 @@ Most people treat poetry as pure gut feeling that cannot be measured. AI languag
 
 Good writing lives in the narrow band between those two traps: a word that surprises you, still makes immediate sense in the sentence, and lands on the rhythm of the line.
 
-Here, five equations measure and control that middle band across **1,136 unedited first-draft poems** (`16` handwritten and Smith Corona typewritten notebooks, `120,996` words, `2010-2016`), paired with a local web studio where you can X-ray any poem in the archive or paste in your own writing.
+Here, five equations measure and control that middle band across an archive of unedited first-draft poetry, inside a local web studio where you can X-ray any poem in the collection or paste in your own writing.
 
 ### See How It Works on One Line
 
@@ -14,12 +14,12 @@ Open [Book I, Poem #53](collections/01-2010-2012-poetry-notebook/poems/053.md):
 > *&nbsp;&nbsp;Maybe he forgot. Maybe he forgot .*  
 > *So I **learned** my own way.*
 
-When the engine reaches **`So I ...`**, it checks every word across all `16` notebooks (`10,651` unique words) against that exact context:
+When the engine reaches **`So I ...`**, it checks every word in the archive's vocabulary against that exact context:
 
 * **What standard autocomplete expects next:** *`am`* (`4.7%`), *`can`* (`4.5%`), *`lay`* (`2.6%`), *`sit`* (`2.3%`), *`will`* (`2.0%`), *`could`* (`1.7%`).
 * **What the poem actually does:** **`learned`** skips past **`151` more predictable words** while locking into the rhythm of the line (`80.8%` meter lock), driving the line's resonance score up to **`51.0 / 100`**.
 
-You can click any word in any of the `1,136` poems to run that same X-ray, filter out cliches and random noise on next-word choices, or test your own drafts.
+You can click any word in any poem to run that same X-ray, filter out cliches and random noise on next-word choices, or test your own drafts.
 
 ---
 
@@ -41,7 +41,7 @@ Click any word (here, **`learned`** in Poem `#53`) to see how predictable it was
 ### 2. Poem Score & Closest Matches
 ![Originality Breakdown and Closest Matches](assets/screenshots/02-uk-pillars-braille-twins.png)
 
-Breaks a poem's `0-100` originality score into vocabulary range, surprise, structure, and rhythm, and pulls up the closest matching poems from across all `16` notebooks.
+Breaks a poem's `0-100` originality score into vocabulary range, surprise, structure, and rhythm, and pulls up the closest matching poems from the archive.
 
 ### 3. Cliche & Noise Filter (`p*` vs. Standard AI Softmax)
 ![Cliche and Noise Filter](assets/screenshots/03-bandpass-kkt-variational-lab.png)
@@ -53,10 +53,10 @@ Standard AI softmax (teal) wastes `22.3%` of its probability on thousands of wea
 
 Write or paste your own poem in dark or light mode to score it live, inspect syllable and rhyme patterns line by line, and download a printable HTML chapbook.
 
-### 5. Six Years of Notebooks Compared
-![16 Notebooks Compared](assets/screenshots/05-books-observatory-dk-heatmap.png)
+### 5. Notebooks Compared Across Time
+![Notebooks Compared](assets/screenshots/05-books-observatory-dk-heatmap.png)
 
-Compares all `16` notebooks side by side and maps how close or far apart each book is in style from `2010` to `2016`.
+Compares every notebook side by side and maps how close or far apart each collection is in style.
 
 ---
 
@@ -80,21 +80,21 @@ At every word $w_t$ in a poem:
 
 ---
 
-## What 1,136 First-Draft Poems Show
+## What Raw First-Draft Poetry Shows
 
 Full notebook tables and top-10 poem rankings are in [`MATHEMATICAL_ANALYSIS.md`](MATHEMATICAL_ANALYSIS.md).
 
-1. **Almost half of all words jump past the obvious choices:** Across `122,849` scored words, `46.7%` land in the `5-50` creative-turn band, `51.9%` are normal connecting words (`1-4` alternatives), and only `1.4%` pick the single most predictable word.
-2. **Average poem originality is `66.1 / 100`** (`67.3 / 100` on full-length poems). Highest-scoring poem: Book I [`#53`](collections/01-2010-2012-poetry-notebook/poems/053.md) (*"My Father never taught me to be a man."*, `84.6 / 100`).
-3. **The math groups notebooks from the same period without seeing dates:** Two `2012-2013` notebooks, *AMARANTHINE* (Book III) and *Many Poems, Many Days, Mostly Nights* (Book VII), score closest in style (`D_K = 0.063`), while short `27`-poem *Copper Wire* (Book IV) and `121`-poem *Everything Is Singular* (Book VIII) sit farthest apart (`D_K = 0.523`).
+1. **Almost half of all words jump past the obvious choices:** `46.7%` of word transitions land in the `5-50` creative-turn band, `51.9%` are normal connecting words (`1-4` alternatives), and only `1.4%` pick the single most predictable word.
+2. **Originality holds steady on full-length poems:** Poems average `66.1 / 100` (`67.3 / 100` on full-length entries), led by Book I [`#53`](collections/01-2010-2012-poetry-notebook/poems/053.md) (*"My Father never taught me to be a man."*, `84.6 / 100`).
+3. **The math groups notebooks from the same period without seeing dates:** Two `2012-2013` notebooks, *AMARANTHINE* (Book III) and *Many Poems, Many Days, Mostly Nights* (Book VII), score closest in style (`D_K = 0.063`), while *Copper Wire* (Book IV) and *Everything Is Singular* (Book VIII) sit farthest apart (`D_K = 0.523`).
 
 ---
 
-## Run It Yourself (or Just Read the Poems)
+## Run It Yourself (or Read the Poems)
 
-### Read the Notebooks Here on GitHub
-* **Browse all 16 notebooks individually:** [`collections/`](collections/)
-* **Read all 1,136 poems in one file:** [`Collected_Poems_Books_I-XVI.md`](Collected_Poems_Books_I-XVI.md)
+### Read the Archive Here on GitHub
+* **Browse individual notebooks:** [`collections/`](collections/)
+* **Read the complete single-file edition:** [`Collected_Poems_Books_I-XVI.md`](Collected_Poems_Books_I-XVI.md)
 
 ### Launch the Local Studio
 Requires Python `3.10+` with zero external `pip` packages (automatically compiles the optional Rust core when `cargo` is installed):
@@ -121,7 +121,7 @@ For quick offline scoring without starting a server, open [`analysis/web/poetry-
 
 ---
 
-## The Sixteen Notebooks (2010-2016)
+## Collected Notebooks
 
 Original spellings, typewriter spacing, dates, `[?]` unclear-word markers, and page indentations match the physical pages.
 
