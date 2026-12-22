@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "accessible-volume-poetic-resonance"
 version = "1.0.0"
-description = "Shows mathematically what separates real creative writing from cliches and random AI noise, with a live engine to test any text against real human poetry."
+description = "Measures what separates good writing from cliches and noise, with an engine to score poetry and text."
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
