@@ -4,6 +4,21 @@
 
 This repository pairs the complete Master Archival Digital Edition of sixteen handwritten poetry notebooks and typewritten collections written between December 2010 and November 2016 (`1,136` poems and prose pieces, `120,996` manuscript words) with the **Accessible-Volume Poetic Resonance Engine**, a self-contained mathematical and prosodic runtime built in pure Python 3 and zero-dependency Rust.
 
+## Why This Exists & How the Math Combines with Poetry
+
+* **For AI & Language Model Researchers:** Standard LLM sampling (temperature, top-$k$, top-$p$) struggles with a basic tradeoff: either it repeats safe cliches, or it drifts into incoherent low-probability noise. The **Accessible Volume** operator $A_\tau(p)$ and **Bandpass KKT** policy $p^*(x)$ solve this directly by capping cliches above $\tau_{\max}$ and cutting off tail noise below $\tau_{\min}$ (`0.0%` tail leak), keeping generation in the creative middle band.
+* **For Computational Linguists & Digital Humanities Scholars:** Most literary analysis relies on basic word counts. This repository provides a real-world, `1,136`-poem (`120,996`-word) benchmark showing how human poetry balances predictability, surprise, and meter.
+* **For Writers & Poets:** It acts as an X-ray for craft, pinpointing where a line falls into a predictable cliche (`0` viable alternatives), where it makes a genuine poetic turn (`5..50` alternatives), and how rhythm interacts with word choice.
+
+At every word $w_t$ in a poem:
+1. The engine computes the conditional probability distribution $p_t$ over the `10,651`-word lexicon from the `1,136`-poem corpus.
+2. **Accessible Volume ($A_\tau(p_t)$)** counts how many competing words sit above probability threshold $\tau$.
+3. **N400 Leap ($A_{p_t(w_t)}(p_t)$)** counts how many words were more probable than the word actually chosen (`0` = cliche, `5..50` = poetic turn).
+4. **Poetic Resonance ($R(w)$)** multiplies that surprisal (peaking at Goldilocks $S^* = 6.8$ bits) by meter regularity ($\exp(-\lambda H_{\text{meter}})$), semantic shift ($\Delta H_{\text{sem}}$), and vocal texture ($\Phi_{\text{voice}}$).
+5. **Word Uniqueness ($U_K$) & Kloster Distance ($D_K$)** aggregate those distributions across whole poems and all `16` books to map how style evolved from `2010` to `2016`.
+
+In short: the poetry gives the math a real, unedited human benchmark, and the math gives the poetry a formal, reproducible way to measure originality and craft.
+
 Original authorial spellings, typewriter spacing, contractions, punctuation, `[?]` transcription markers, timestamps, signatures, and staggered 2D visual line indentations are preserved verbatim across all `1,136` SHA-256-sealed manuscript files.
 
 ---
