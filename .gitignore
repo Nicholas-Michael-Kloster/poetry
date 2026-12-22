@@ -1,0 +1,13 @@
+# Temporary archives, scratch exports, OS & Python caches
+*.zip
+*.tar.gz
+*.tgz
+raw/
+scratch/
+.work_transcribe/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+.env
+*.swp
