@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import argparse
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import sys
 from typing import Sequence
+import webbrowser
 
 from .corpus import analyze_corpus, render_markdown_report
 from .live_engine import PoeticCorpusEngine
@@ -66,13 +66,29 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_xray.add_argument("--file", type=str, default=None)
     p_xray.add_argument("--json", action="store_true", dest="as_json")
 
+    p_bp = sub.add_parser("bandpass", help="Solve Capped-Tsallis Bandpass KKT p*(x) + Diverge->Crystallize continuation.")
+    p_bp.add_argument("--text", type=str, required=True, help="Context line or prefix")
+    p_bp.add_argument("--alpha", type=float, default=1.75)
+    p_bp.add_argument("--lam", type=float, default=0.35)
+    p_bp.add_argument("--tau-max", type=float, default=0.20)
+    p_bp.add_argument("--steps", type=int, default=7)
+    p_bp.add_argument("--json", action="store_true", dest="as_json")
+
+    p_cb = sub.add_parser("chapbook", help="Compile a Zero-JS printable Chapbook HTML folio with Poetic Fingerprint SVG.")
+    p_cb.add_argument("--poem-id", type=int, default=None, help="Global poem index 1..1136")
+    p_cb.add_argument("--file", type=str, default=None)
+    p_cb.add_argument("--title", type=str, default=None)
+    p_cb.add_argument("--out", type=str, required=True, help="Output .html path")
+
     p_eng = sub.add_parser("engine", help="Launch live Accessible-Volume Poetic Resonance Engine server + Books I-XVI Studio.")
     p_eng.add_argument("--host", default="127.0.0.1")
     p_eng.add_argument("--port", type=int, default=8790)
+    p_eng.add_argument("--open", action="store_true", help="Open workbench URL in default browser")
 
     p_serve = sub.add_parser("serve", help="Alias for `engine`: launch live Poetic Resonance Engine server.")
     p_serve.add_argument("--host", default="127.0.0.1")
     p_serve.add_argument("--port", type=int, default=8790)
+    p_serve.add_argument("--open", action="store_true", help="Open workbench URL in default browser")
 
     args = parser.parse_args(argv)
 
@@ -193,15 +209,66 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
         return 0
 
+    if args.cmd == "bandpass":
+        eng = PoeticCorpusEngine(_repo_root())
+        rep = eng.solve_live_bandpass(
+            args.text,
+            alpha=args.alpha,
+            lam=args.lam,
+            tau_max=args.tau_max,
+            synthesize_steps=args.steps,
+        )
+        if args.as_json:
+            print(json.dumps(rep, indent=2, ensure_ascii=False))
+        else:
+            k = rep["kkt_solution"]
+            print(
+                f"Bandpass KKT [{k['backend']}] | context={rep['context']} | mu*={k['mu_star']:.5f} | "
+                f"KKT_res={k['kkt_residual']:.2e} | tail_leak={k['tail_leak']*100:.2f}% "
+                f"(vs Softmax {k['softmax_tail_leak']*100:.1f}%) | support={k['support_size']}"
+            )
+            for c in rep["candidates"][:8]:
+                print(
+                    f"  #{c['rank']:2d} {c['word']:<14} p*={c['p_star']*100:5.2f}%  "
+                    f"softmax={c['p_softmax']*100:5.2f}%  S={c['surprisal_bits']:5.2f}b  [{c['status']}]"
+                )
+            print(f"Diverge->Crystallize Trajectory: \"{rep['trajectory_preview']['line']}\"")
+        return 0
+
+    if args.cmd == "chapbook":
+        eng = PoeticCorpusEngine(_repo_root())
+        if args.poem_id is not None:
+            rec = eng.poem_by_id[args.poem_id]
+            title = args.title or f"#{rec['poem_number']} {rec['title_or_first_line'] or 'Poem'}"
+            collection = f"{rec['book_roman']}: {rec['book_title']}"
+            epigraph = f"Manuscript date: {rec['timestamp']}" if rec.get("timestamp") else ""
+            body = rec["body"]
+        elif args.file:
+            p_in = Path(args.file)
+            title = args.title or p_in.stem
+            collection = "Collected Poems"
+            epigraph = ""
+            body = p_in.read_text(encoding="utf-8")
+        else:
+            raise SystemExit("Provide --poem-id or --file for chapbook compilation.")
+        out = eng.compile_zero_js_chapbook(title=title, collection=collection, epigraph=epigraph, body=body)
+        out_path = Path(args.out)
+        out_path.write_text(out["html"], encoding="utf-8")
+        print(f"Wrote Zero-JS Chapbook Folio to {out_path} ({out_path.stat().st_size:,} bytes)")
+        return 0
+
     if args.cmd in ("engine", "serve"):
         httpd, eng = create_engine_server(host=args.host, port=args.port, repo_root=_repo_root())
         st = eng.status()
+        url = f"http://{args.host}:{args.port}/"
         print(
-            f"Accessible-Volume Poetic Resonance Engine online at http://{args.host}:{args.port}/\n"
+            f"Accessible-Volume Poetic Resonance Engine online at {url}\n"
             f"  Backend: {st['backend']} | Poems: {st['poems_count']} | Vocab: {st['vocab_size']:,} | "
             f"Trigrams: {st['trigram_contexts']:,} | Boot: {st['boot_ms']} ms",
             flush=True,
         )
+        if getattr(args, "open", False):
+            webbrowser.open(url)
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:

@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Root launcher for the Accessible-Volume Poetic Resonance Engine.
+
+Quickstart:
+  ./poetry-engine                       # Starts live 4-view studio at http://127.0.0.1:8790/
+  ./poetry-engine --open                # Starts live studio and opens default browser
+  ./poetry-engine xray --poem-id 53     # Runs corpus-trained word-by-word X-ray on Poem #53
+  ./poetry-engine bandpass --text "My Father never taught me to be a"
+  ./poetry-engine chapbook --poem-id 53 --out poem53_chapbook.html
+  ./poetry-engine score --file collections/01-2010-2012-poetry-notebook/poems/001.md
+  ./poetry-engine prove --json          # Runs SymPy closed-form symbolic proofs
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+REPO_ROOT = Path(__file__).resolve().parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+
+def _ensure_rust_cdylib_if_available() -> None:
+    ext = ".dylib" if sys.platform == "darwin" else (".dll" if sys.platform == "win32" else ".so")
+    name = ("poetic_resonance_engine" if sys.platform == "win32" else "libpoetic_resonance_engine") + ext
+    rel_so = REPO_ROOT / "analysis" / "rust" / "target" / "release" / name
+    dbg_so = REPO_ROOT / "analysis" / "rust" / "target" / "debug" / name
+    if rel_so.exists() or dbg_so.exists():
+        return
+    cargo = shutil.which("cargo")
+    manifest = REPO_ROOT / "analysis" / "rust" / "Cargo.toml"
+    if cargo and manifest.exists():
+        subprocess.run(
+            [cargo, "build", "--release", "--manifest-path", str(manifest)],
+            cwd=str(REPO_ROOT),
+            check=False,
+        )
+
+
+def main() -> int:
+    _ensure_rust_cdylib_if_available()
+    from analysis.poetry_math.cli import main as cli_main
+
+    argv = sys.argv[1:]
+    if not argv or argv[0].startswith("-"):
+        argv = ["engine", *argv]
+    return cli_main(argv)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

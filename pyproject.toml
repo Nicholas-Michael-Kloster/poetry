@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "accessible-volume-poetic-resonance"
+version = "1.0.0"
+description = "Accessible-Volume Poetic Resonance Engine (A_tau, Bandpass KKT p*, R(w)/R_tau(w), YIN F0 Prosody, Word Uniqueness U_K, and Zero-JS Chapbook Compiler) paired with Collected Poems (Books I-XVI, 2010-2016)."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "Nicholas Michael Kloster" }
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "sympy>=1.12"]
+
+[project.scripts]
+poetry-math = "analysis.poetry_math.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["analysis*"]
