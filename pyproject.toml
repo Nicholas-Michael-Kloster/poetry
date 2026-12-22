@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "accessible-volume-poetic-resonance"
 version = "1.0.0"
-description = "Measures what separates good writing from cliches and noise, with an engine to score poetry and text."
+description = "Poetic Resonance is a mathematical engine and poetry corpus for measuring word surprise, rhythm, resonance, and originality"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
@@ -18,6 +18,7 @@ dev = ["pytest>=8.0", "sympy>=1.12"]
 
 [project.scripts]
 poetry-math = "analysis.poetry_math.cli:main"
+poetry-engine = "analysis.poetry_math.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["analysis*"]

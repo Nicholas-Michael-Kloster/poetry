@@ -9,7 +9,7 @@ import sys
 from typing import Sequence
 import webbrowser
 
-from .corpus import analyze_corpus, render_markdown_report
+from .corpus import analyze_corpus, render_markdown_report, strip_manuscript_heading
 from .live_engine import PoeticCorpusEngine
 from .resonance import score_text_resonance
 from .server import create_engine_server
@@ -25,7 +25,9 @@ def _read_text(args: argparse.Namespace) -> str:
     if getattr(args, "text", None):
         return str(args.text)
     if getattr(args, "file", None):
-        return Path(args.file).read_text(encoding="utf-8")
+        p = Path(args.file)
+        raw = p.read_text(encoding="utf-8")
+        return strip_manuscript_heading(raw) if p.suffix.lower() == ".md" else raw
     if not sys.stdin.isatty():
         return sys.stdin.read()
     raise SystemExit("Provide --text, --file, or piped stdin.")

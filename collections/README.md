@@ -1,11 +1,14 @@
-# Books I-XVI (2010-2016)
+# Collected Notebooks (`collections/`)
 
-Sixteen handwritten notebooks and Smith Corona typewritten collections by Nicholas Michael Kloster (`1,136` poems, `120,996` words). Original spellings, spacing, dates, `[?]` unclear-word markers, and line indentations match the physical pages.
+Sixteen handwritten notebooks and Smith Corona typewritten collections written by Nicholas Michael Kloster between `2010` and `2016`. Spellings, typewriter spacing, dates, `[?]` unclear-word markers, and staggered line indentations match the physical pages.
 
-- **Read all 16 books in one file:** [`../Collected_Poems_Books_I-XVI.md`](../Collected_Poems_Books_I-XVI.md)
-- **Inside each folder:** `README.md` has the complete notebook in reading order; `poems/` has each poem in its own numbered file.
+* **Read all sixteen notebooks in one file:** [`../Collected_Poems_Books_I-XVI.md`](../Collected_Poems_Books_I-XVI.md)
+* **Read a single notebook in page order:** Open `README.md` inside any book folder below.
+* **Inspect or score an individual poem:** Open `poems/<number>.md` inside any book folder, or run `./poetry-engine score --file collections/<folder>/poems/<number>.md` from the repository root.
 
-| Book | Title | Written | Poems | Words | Folder |
+`Manuscript Words` counts whitespace-delimited words in [`../metadata/index.json`](../metadata/index.json) (`120,996` total, corresponding to `122,849` regex-tokenized lexical tokens scored in [`../MATHEMATICAL_ANALYSIS.md`](../MATHEMATICAL_ANALYSIS.md)).
+
+| Book | Title | Written | Poems | Manuscript Words | Folder |
 |---|---|---|---:|---:|---|
 | Book I | 2010-2012 Poetry Notebook | Dec 31, 2010 - Jun 6, 2012 | 106 | 15,124 | [`01-2010-2012-poetry-notebook/`](01-2010-2012-poetry-notebook/) |
 | Book II | Alley Sick Mut | Dec 2 - Dec 23, 2012 | 59 | 4,299 | [`02-alley-sick-mut/`](02-alley-sick-mut/) |
