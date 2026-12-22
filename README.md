@@ -19,6 +19,14 @@ At every word $w_t$ in a poem:
 
 In short: the poetry gives the math a real, unedited human benchmark, and the math gives the poetry a formal, reproducible way to measure originality and craft.
 
+### What Each Equation Does
+
+1. **Accessible Volume ($A_\tau(p)$):** Counts how many real, viable word choices exist at a given spot in a line above probability threshold $\tau$, showing whether a word choice was forced or open to genuine alternatives.
+2. **N400 Leap ($A_{p_t(w_t)}(p_t)$):** Counts how many words were more probable than the word actually written, separating cliches (`0` competitors) from poetic turns (`5..50` competitors) and pure noise.
+3. **Bandpass KKT Variational Policy ($p^*(x)$):** Re-weights word probabilities so cliches above $\tau_{\max}$ are capped and low-probability noise below $\tau_{\min}$ is cut off (`0.0%` tail leak), creating a controlled creative band for generating or testing alternative wordings.
+4. **Poetic Resonance ($R(w)$) & YIN $F_0$ Prosody:** Combines word surprise (peaking at Goldilocks $S^* = 6.8$ bits) with rhythm/meter regularity ($\exp(-\lambda H_{\text{meter}})$), semantic shift ($\Delta H_{\text{sem}}$), and vocal texture ($\Phi_{\text{voice}}$) to score whether meaning, surprise, and cadence reinforce each other.
+5. **Word Uniqueness ($U_K(W)$) & Kloster Spectral Distance ($D_K(p, q)$):** $U_K(W)$ scores how lexically original a whole poem is (with Theorem 13 flagging poems too short to judge confidently), while $D_K(p, q)$ measures the exact mathematical distance between any two poems or books.
+
 Original authorial spellings, typewriter spacing, contractions, punctuation, `[?]` transcription markers, timestamps, signatures, and staggered 2D visual line indentations are preserved verbatim across all `1,136` SHA-256-sealed manuscript files.
 
 ---
