@@ -43,7 +43,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_score.add_argument("--file", type=str, default=None)
     p_score.add_argument("--json", action="store_true", dest="as_json")
 
-    p_res = sub.add_parser("resonance", help="Score text with clean-room Poetic Resonance R(w)/R_tau(w).")
+    p_res = sub.add_parser("resonance", help="Score text with Poetic Resonance R(w) and R_tau(w).")
     p_res.add_argument("--text", type=str, default=None)
     p_res.add_argument("--file", type=str, default=None)
     p_res.add_argument("--json", action="store_true", dest="as_json")

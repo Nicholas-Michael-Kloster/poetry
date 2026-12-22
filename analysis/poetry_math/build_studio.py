@@ -162,7 +162,7 @@ def build_studio_html(data: dict[str, Any]) -> str:
     <header class="topbar">
       <div>
         <h1>Poetry Math Studio</h1>
-        <p class="tagline">Unified Clean-Room Poetic Resonance <code>R(w)</code> / <code>R_tau(w)</code> and Kloster Word Uniqueness <code>U_K(W)</code> paired with the complete Books I-XVI archival corpus (1,136 poems).</p>
+        <p class="tagline">Poetic Resonance <code>R(w)</code> / <code>R_tau(w)</code> and Word Uniqueness <code>U_K(W)</code> paired with Collected Poems (Books I-XVI, 1,136 poems).</p>
       </div>
       <nav class="tabs" role="tablist" aria-label="Studio Views">
         <button id="tabCalc" class="tab-btn" role="tab" aria-selected="true" aria-controls="viewCalc">Live Math Calculator</button>
@@ -545,7 +545,7 @@ def build_studio_html(data: dict[str, Any]) -> str:
       document.getElementById("outR100").textContent = res.rMean100.toFixed(1);
       document.getElementById("outRSub").textContent = "R_tau: " + res.rTauSum.toFixed(1) + " | Chill Peaks: " + res.chillCount + " | Crossovers: " + res.crossCount;
       document.getElementById("outMeta").textContent =
-        res.T + " words (" + res.V + " unique, " + res.lines + " lines, " + res.indentTiers + " indent tiers) | Theorem 13 Gate: " +
+        res.T + " words (" + res.V + " unique, " + res.lines + " lines, " + res.indentTiers + " indent tiers) | Sample Confidence: " +
         res.decision + " (" + Math.round(res.conf * 100) + "% confidence)";
 
       const keys = ["Band","N400","Arc","Voice"];

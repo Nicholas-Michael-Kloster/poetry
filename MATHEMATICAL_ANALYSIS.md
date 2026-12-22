@@ -1,31 +1,31 @@
-# Mathematical Analysis: Poetic Resonance & Kloster Word Uniqueness (Books I-XVI)
+# Mathematical Analysis: Poetic Resonance & Word Uniqueness (Books I-XVI)
 
-This report applies the unified **Poetic Resonance (`R(w)`, `R_tau(w)`)** and **Kloster Word Uniqueness (`U_K(W)`)** framework directly across all 1,136 poems in *Collected Poems (Books I-XVI, 2010-2016)* by Nicholas Michael Kloster.
+This report summarizes the **Poetic Resonance (`R(w)`, `R_tau(w)`)**, **Word Uniqueness (`U_K(W)`)**, and **Kloster Spectral Distance (`D_K`)** measurements across all `1,136` poems in *Collected Poems (Books I-XVI, 2010-2016)* by Nicholas Michael Kloster.
 
-Every number below is computed deterministically at zero cloud tokens from the verbatim archival files in `collections/` (stripping only the leading markdown heading `## N` of each file) via `python3 -m analysis.poetry_math corpus`.
+Every number below is computed locally from the verbatim poem files in `collections/` (stripping only the leading markdown heading `## N` of each file) via `./poetry-engine corpus`.
 
-## 1. Governing Equations
+## 1. Core Equations
 
-1. **Kloster Accessible Volume & Bandpass Breadth (Theorem 11):**
+1. **Accessible Volume, Bandpass Breadth & Kloster Distance:**
    ```text
    A_tau(p) = |{x in X : p(x) > tau}| = sum_{x in X} 1[p(x) > tau]
    K_band(p; tau_min, tau_max) = int_{tau_min}^{tau_max} A_tau(p) d(tau)
    D_K(p, q) = int_0^1 |A_tau(p) - A_tau(q)| d(tau)
    ```
-2. **Poetic Resonance `R(w)` & Accessible-Volume Functional `R_tau(w)` (`S* = 6.8` bits):**
+2. **Poetic Resonance `R(w)` & Two-Threshold Functional `R_tau(w)` (`S* = 6.8` bits):**
    ```text
    R(w) = exp(-lambda * H_meter) * [S * exp(1 - S / S*)] * DeltaH_sem * (1 + gamma * Phi_voice)
    R_tau(w) = sum_t exp(-lambda * H_meter(t)) * (S_t * exp(-S_t / S*))
               * max(0, A_tau(p_{t-1}) - A_tau(p_t) + 1[A_{tau_high}(p_t) >= 1]) * (1 + gamma * Phi_voice(w_t))
    Leap(w_t) = A_{p_t(w_t)}(p_t)   (N400 Competitor Leap)
    ```
-3. **Unified Word Uniqueness `U_K(W)` (`0..100`) with Theorem 13 U-Statistic Gate `C_meta(W)`:**
+3. **Word Uniqueness `U_K(W)` (`0..100`) with Finite-Sample U-Statistic Confidence Factor `C_meta(W)`:**
    ```text
    M2_hat^(U)(c; T) = sum_x c(x)(c(x) - 1) / (T * (T - 1)),    E[M2_hat^(U)] = M_2(p)
    U_K(W) = 100 * C_meta(W) * (0.30 * K_band_norm + 0.30 * G_N400_norm + 0.20 * X_arc_norm + 0.20 * Phi_voice_norm)
    ```
 
-## 2. Corpus-Wide Empirical Summary (Books I-XVI)
+## 2. Corpus Summary (Books I-XVI)
 
 | Metric | Measured Value |
 |---|---:|
@@ -33,7 +33,7 @@ Every number below is computed deterministically at zero cloud tokens from the v
 | Poems Analyzed | 1,136 |
 | Analyzed Poem Body Words | 122,849 |
 | Distinct Corpus Word Types | 10,651 |
-| Confident-Sample Poems (Theorem 13 Gate) | 1,094 (96.3%) |
+| Confident-Length Poems (Sample-Size Gate) | 1,094 (96.3%) |
 | Mean `U_K(W)` (All 1,136 Poems) | 66.14 / 100 |
 | Mean `U_K(W)` (Confident-Sample Poems) | 67.25 / 100 |
 | Mean Poetic Resonance `R_100(w)` | 26.34 / 100 |
