@@ -1,10 +1,8 @@
-# Can Math Tell a Real Line of Poetry from a Cliche?
+# What Separates Real Writing from Cliches and AI Noise?
 
-Most people treat poetry as pure gut feeling that cannot be measured. AI language models make the opposite mistake: turn randomness down and they repeat safe cliches; turn randomness up and they leak probability into thousands of weak, off-target words.
+**Purpose:** Show mathematically what makes a line of creative writing work, cut out both predictable cliches and random AI word salad, and let anyone test their own drafts or LLM output against real human poetry.
 
-Good writing lives in the narrow band between those two traps: a word that surprises you, still makes immediate sense in the sentence, and lands on the rhythm of the line.
-
-Here, five equations measure and control that middle band across an archive of unedited first-draft poetry, inside a local web studio where you can X-ray any poem in the collection or paste in your own writing.
+Most people treat poetry as pure gut feeling that cannot be measured. AI language models make the opposite mistake: turn randomness down and they repeat safe cliches; turn randomness up and they leak probability into thousands of weak, off-target words. Good writing lives in the narrow middle band between those two traps: a word that surprises you, makes immediate sense in the line, and holds the beat.
 
 ### See How It Works on One Line
 
