@@ -1,28 +1,28 @@
-# Results Across All 1,136 Poems (Books I-XVI, 2010-2016)
+# Corpus Statistical Summary (Books I-XVI, 2010-2016)
 
-Scores across all `16` notebooks in [`collections/`](collections/), computed locally with `./poetry-engine corpus`.
+Computed locally across all `16` notebooks in [`collections/`](collections/) via `./poetry-engine corpus`.
 
-## 1. Summary
+## 1. Aggregate Statistics
 
-| Measure | Value |
+| Metric | Value |
 |---|---:|
 | Notebooks | 16 |
-| Poems | 1,136 |
-| Total Poem Words Scored | 122,849 |
-| Unique Words | 10,651 |
-| Full-Confidence Poems (Long Enough to Score Reliably) | 1,094 (96.3%) |
-| Average Originality `U_K` (All Poems) | 66.14 / 100 |
-| Average Originality `U_K` (Full-Confidence Poems) | 67.25 / 100 |
-| Average Line Resonance `R_100` | 26.34 / 100 |
-| Creative Turns (`5-50` More-Probable Words Skipped) | 46.74% |
-| Normal Connecting Words (`1-4` More-Probable Words) | 51.86% |
-| Most-Predictable Word Choices (`0` More-Probable Words) | 1.40% |
-| High-Resonance Line Peaks | 25,317 |
-| Open-to-Focused Line Shifts | 29,765 |
+| Entries | 1,136 |
+| Regex-Tokenized Lexical Words | 122,849 |
+| Unique Word Types | 10,651 |
+| Entries Meeting U-Statistic Length Threshold | 1,094 (96.3%) |
+| Mean Composite Diversity `U_K` (All Entries) | 66.14 / 100 |
+| Mean Composite Diversity `U_K` (Length-Qualified) | 67.25 / 100 |
+| Mean Joint Surprisal-Prosody Score `R_100` | 26.34 / 100 |
+| Intermediate Rank Exceedance (`5 <= L_t <= 50`) | 46.74% |
+| Bridge Rank Exceedance (`1 <= L_t <= 4`) | 51.86% |
+| Top-Rank Selection (`L_t = 0`) | 1.40% |
+| Local Score Peaks | 25,317 |
+| Two-Threshold Concentration Transitions | 29,765 |
 
-## 2. Scores by Notebook
+## 2. Per-Notebook Metrics
 
-| Book | Title | Poems | Words | Unique Words | Mean `U_K` | Mean `R_100` | Line Peaks | `K_band` |
+| Book | Title | Entries | Lexical Words | Unique Types | Mean `U_K` | Mean `R_100` | Score Peaks | `K_band` |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | Book I | 2010-2012 Poetry Notebook | 106 | 15,197 | 3,108 | 69.91 | 27.78 | 3,752 | 0.3776 |
 | Book II | Alley Sick Mut | 59 | 4,369 | 1,387 | 65.14 | 26.27 | 907 | 0.4186 |
@@ -41,11 +41,11 @@ Scores across all `16` notebooks in [`collections/`](collections/), computed loc
 | Book XV | Sarajevo | 32 | 6,719 | 1,684 | 71.63 | 26.78 | 1,478 | 0.4317 |
 | Book XVI | The Briefcase | 118 | 29,038 | 4,175 | 72.50 | 27.36 | 5,971 | 0.3853 |
 
-## 3. Style Distance Between Notebooks (`D_K`)
+## 3. Pairwise Spectral Distance (`D_K`)
 
-Smaller `D_K` means two notebooks share a closer word-frequency profile (`0` = identical).
+Exact `L^1` distance between empirical superlevel curves `A_tau(p)` and `A_tau(q)` (`0` indicates identical rank-frequency distributions).
 
-### Closest Pairs
+### Minimum Distance Pairs
 
 | Book A | Book B | `D_K` |
 |---|---|---:|
@@ -55,7 +55,7 @@ Smaller `D_K` means two notebooks share a closer word-frequency profile (`0` = i
 | Book VII (Many Poems, Many Days, Mostly Nights) | Book XIII (A yellow House) | 0.12912 |
 | Book III (AMARANTHINE) | Book XIII (A yellow House) | 0.13235 |
 
-### Most Different Pairs
+### Maximum Distance Pairs
 
 | Book A | Book B | `D_K` |
 |---|---|---:|
@@ -65,11 +65,11 @@ Smaller `D_K` means two notebooks share a closer word-frequency profile (`0` = i
 | Book I (2010-2012 Poetry Notebook) | Book IV (Copper Wire) | 0.46290 |
 | Book IV (Copper Wire) | Book XVI (The Briefcase) | 0.45894 |
 
-## 4. Highest-Scoring Poems
+## 4. Highest-Ranked Length-Qualified Entries
 
-### Top 10 by Whole-Poem Originality (`U_K`)
+### Top 10 by Composite Diversity Index (`U_K`)
 
-| Rank | Book | Poem | Opening Line / Title | Words | `U_K` | `R_100` |
+| Rank | Book | Entry | Opening Line / Title | Words | `U_K` | `R_100` |
 |---:|---|---|---|---:|---:|---:|
 | 1 | Book I | [#53](collections/01-2010-2012-poetry-notebook/poems/053.md) | My Father never taught me to be a man. | 160 | 84.55 | 33.16 |
 | 2 | Book XV | [#18](collections/15-sarajevo/poems/018.md) | To a poet. / Eulegy. | 195 | 80.82 | 28.66 |
@@ -82,9 +82,9 @@ Smaller `D_K` means two notebooks share a closer word-frequency profile (`0` = i
 | 9 | Book IX | [#23](collections/09-savio-bice-and-the-graphite-composition-notebook/poems/023.md) | Why do I write, | 256 | 79.48 | 35.05 |
 | 10 | Book I | [#58](collections/01-2010-2012-poetry-notebook/poems/058.md) | For an old man, he had very smooth wrinkles on his face, | 294 | 79.32 | 29.42 |
 
-### Top 10 by Line Resonance (`R_100`)
+### Top 10 by Joint Surprisal-Prosody Score (`R_100`)
 
-| Rank | Book | Poem | Opening Line / Title | Words | `R_100` | `U_K` |
+| Rank | Book | Entry | Opening Line / Title | Words | `R_100` | `U_K` |
 |---:|---|---|---|---:|---:|---:|
 | 1 | Book IX | [#3](collections/09-savio-bice-and-the-graphite-composition-notebook/poems/003.md) | [?]gold, | 49 | 39.16 | 67.72 |
 | 2 | Book VIII | [#32](collections/08-everything-is-singular/poems/032.md) | Cicada disorganized, | 20 | 37.73 | 72.57 |
@@ -97,10 +97,10 @@ Smaller `D_K` means two notebooks share a closer word-frequency profile (`0` = i
 | 9 | Book I | [#35](collections/01-2010-2012-poetry-notebook/poems/035.md) | I find a girls scent, | 111 | 35.15 | 72.17 |
 | 10 | Book IX | [#23](collections/09-savio-bice-and-the-graphite-composition-notebook/poems/023.md) | Why do I write, | 256 | 35.05 | 79.48 |
 
-## 5. Recompute Everything
+## 5. Reproduction
 
 ```bash
 ./poetry-engine corpus --write
 ```
 
-Per-poem JSON data and the full `16x16` `D_K` matrix are in [`metadata/mathematical_analysis.json`](metadata/mathematical_analysis.json).
+Per-entry JSON records and the full `16x16` `D_K` matrix are stored in [`metadata/mathematical_analysis.json`](metadata/mathematical_analysis.json).

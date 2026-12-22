@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "accessible-volume-poetic-resonance"
 version = "1.0.0"
-description = "Poetic Resonance is a mathematical engine and poetry corpus for measuring word surprise, rhythm, resonance, and originality"
+description = "Pre-selection probability geometry, prosody, and stylometric distance in poetry via Accessible Volume"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [

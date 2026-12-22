@@ -1,143 +1,134 @@
-# Poetic Resonance
+# Pre-Selection Lexical Geometry and Prosody in Poetry
 
-**Mathematical framework and Python/Rust engine for measuring word surprise, rhythm, resonance, and originality across poetry and text.**
+**Thresholded superlevel probability counts, constrained Tsallis allocation, prosodic scoring, and optimal-transport stylometry across sixteen unedited poetry notebooks (`2010-2016`), implemented in Python and Rust.**
 
-[Why This Exists](#why-this-exists) · [How the Equations Work](#how-the-equations-work) · [Quickstart](#quickstart) · [Studio](#studio) · [Empirical Findings](#empirical-findings) · [Notebooks](#collected-notebooks-books-i-xvi)
+[Overview](#overview) · [Method](#method) · [Worked Example](#worked-example) · [Results](#results) · [Quickstart](#quickstart) · [Interface](#interface) · [Corpus](#corpus)
 
-## Why This Exists
+## Overview
 
-Every word position in a sentence or poem induces a probability distribution over candidate next words. Selecting only the highest-probability words produces flat, repetitive phrasing; sampling deep into the low-probability tail produces words that break grammar, meter, or meaning.
+At every word position, a conditional language model assigns probabilities across a finite vocabulary $V$. Standard text analysis discards that pre-selection distribution once a single token is observed, leaving static word counts and frequencies without the competing candidates bypassed at each step. Runtime Shannon entropy, $H(p) = -\sum_{x \in V} p(x)\log p(x)$, aggregates over the entire vocabulary with a logarithmic kernel that diverges as $p(x) \to 0$, allowing low-probability tail mass to dominate uncertainty measurements.
 
-Standard metrics miss that middle band from opposite directions. Language-model metrics such as Shannon entropy ($-\sum_x p(x)\log p(x)$) sum across every token in the vocabulary, allowing thousands of near-zero tail tokens to inflate uncertainty scores while temperature and top-$p$ decoding trade repetition against tail drift. Literary stylometry counts static word frequencies and syllables after the fact without modeling the competing words the writer bypassed at each step.
+This project applies **Accessible Volume**, $A_\tau(p) = \sum_{x \in V} \mathbf{1}[p(x) > \tau]$, together with four related operators to reconstruct and evaluate pre-selection word choice in verse:
 
-Poetry places next-word probability under four simultaneous constraints: context probability, syllable rhythm, acoustic texture, and line structure. Pairing bounded probability operators with unedited first-draft poetry notebooks tests both sides directly. The manuscripts supply six years of sequential word choices before editorial smoothing, and the equations reconstruct the candidate distribution at every word position to measure lexical turns, cadence lock, originality, and stylistic distance reproducibly.
+* **Computational Linguistics and Stylometry:** Quantifies conditional candidate breadth, rank exceedance, length-calibrated lexical diversity ($U_K$), and rank-frequency spectral distance ($D_K$) across dated first-draft manuscripts prior to editorial smoothing.
+* **Language-Model Decoding:** Replaces unbounded softmax temperature and top-$p$ truncation with a Capped-Tsallis Karush-Kuhn-Tucker (KKT) allocation $p^*(x)$ that assigns exact zero mass below the dual threshold $\mu_t^*$ (`0.00%` tail mass) and caps dominant tokens at $\tau_{\max}$.
+* **Prosodic and Drafting Analysis:** Evaluates any manuscript or user-supplied draft word by word against the corpus lexicon, combining conditional surprisal with syllable-level meter entropy, local entropy shifts, and phonetic ratios.
 
-* **Writers and Poets:** Inspect a draft word by word to see which higher-probability words each line bypassed, check syllable cadence and repeated content words, find structurally similar poems, and export zero-JavaScript printable HTML chapbooks.
-* **LLM and Decoding Researchers:** Replace heuristic temperature and top-$p$ sampling with the Capped-Tsallis Bandpass KKT policy $p^*(x)$, which zeroes low-utility tail probability (`0.00%` tail leak) and caps dominant tokens at $\tau_{\max}$, while using Accessible Volume $A_\tau(p)$ to count viable branches without tail-entropy distortion.
-* **Computational Linguists:** Quantify lexical breadth, competitor rank, prosodic regularity, sample-calibrated originality ($U_K$), and rank-frequency distance ($D_K$) across dated first-draft manuscripts (`2010-2016`) rather than synthetic benchmarks or copy-edited anthologies.
+## Method
 
-### Step-by-Step on One Passage
+All operators act on discrete probability distributions $p \in \Delta^{|V|-1}$ estimated from the corpus via interpolated Witten-Bell and Kneser-Ney trigram smoothing (`10,651` word types, `8,110` bigram contexts, `44,730` trigram contexts).
 
-From [Book I, Poem #53](collections/01-2010-2012-poetry-notebook/poems/053.md):
+| Operator | Formulation | Definition |
+|:---|:---|:---|
+| **Accessible Volume** ($A_\tau$) | $A_\tau(p) = \sum_{x \in V} \mathbf{1}[p(x) > \tau]$ | Count of candidate tokens strictly exceeding probability threshold $\tau$; bounded above by $\lceil 1/\tau \rceil - 1$. Integrated across $[\tau_{\min}, \tau_{\max}]$ to obtain bandpass breadth $K_{\text{band}}(p)$. |
+| **Rank Exceedance** ($L_t$) | $L_t = A_{p_t(w_t)}(p_t) = \lvert\{x \in V : p_t(x) > p_t(w_t)\}\rvert$ | Integer count of vocabulary items strictly more probable than the observed token $w_t$ (`0`: top-rank token; `1-4`: high-frequency bridge; `5-50`: intermediate rank; `>50`: low-probability lexical selection). |
+| **Constrained Tsallis Policy** ($p^*$) | $p_t^*(x) = \operatorname{clip}\!\left(\left[\frac{(\alpha-1)(Q_t(x)-\mu_t^*)}{\alpha\lambda_t}\right]_+^{\frac{1}{\alpha-1}}, 0, \tau_{\max}\right)$ | Solution to the Capped-Tsallis KKT objective over utilities $Q_t(x)$ subject to $0 \le p(x) \le \tau_{\max}$ and $\sum_x p(x) = 1$. Sets $p_t^*(x) = 0$ for $Q_t(x) \le \mu_t^*$. |
+| **Joint Surprisal-Prosody Score** ($R$) | $R(w_t) = e^{-\lambda H_{\text{meter}}}\!\left[S_t\,e^{1-S_t/S^*}\right]\Delta H_{\text{sem}}(1+\gamma\Phi_{\text{voice}})$ | Multiplicative token score coupling surprisal $S_t = -\log_2 p_t(w_t)$ (unimodal peak at $S^* = 6.8$ bits), syllable meter entropy $H_{\text{meter}}$, entropy shift $\Delta H_{\text{sem}}$, and phonetic feature ratio $\Phi_{\text{voice}}$. |
+| **Composite Diversity Index** ($U_K$) | $U_K(W) = 100\,C_{\text{meta}}(W)\bigl(0.30\tilde{K}_{\text{band}} + 0.30\tilde{G}_L + 0.20\tilde{X}_\tau + 0.20\tilde{\Phi}_{\text{voice}}\bigr)$ | Weighted `0-100` document index combining bandpass breadth, surprisal-rank balance, half-split progression, and cadence features, multiplied by finite-sample U-statistic confidence factor $C_{\text{meta}}(W)$. |
+| **Spectral Distance** ($D_K$) | $D_K(p,q) = \int_0^1 \lvert A_\tau(p) - A_\tau(q)\rvert\,d\tau$ | Exact $L^1$ optimal-transport distance between sorted rank-frequency superlevel curves (`0` indicates identical distributions). |
+
+A companion two-threshold functional, $R_\tau(w)$, records **two-threshold transitions** at steps where lower-threshold breadth narrows ($\Delta A_{0.02} > 0$) while an upper-threshold candidate emerges ($A_{0.25} \ge 1$). In the interactive interface, optional spoken input uses a zero-dependency Rust implementation of the YIN cumulative mean normalized difference function to estimate fundamental frequency $F_0$ and inter-onset meter entropy $H_{\text{meter}}$.
+
+## Worked Example
+
+From [Book I, Entry 53](collections/01-2010-2012-poetry-notebook/poems/053.md):
 
 > *My Father never taught me to be a man.*  
 > *&nbsp;&nbsp;Maybe he forgot. Maybe he forgot .*  
 > *So I **learned** my own way.*
 
-At **`So I ...`** (word `18` of `160`), the engine evaluates all `10,651` word types in the corpus vocabulary:
+At token `18` of `160` (**`learned`**, preceded by `So I`), evaluating the leave-one-out trigram model across all `10,651` word types yields:
 
-* **Context distribution ($p_t$):** The trigram model ranks common completions first: `am` (`4.68%`), `can` (`4.45%`), `lay` (`2.56%`), `sit` (`2.29%`), `will` (`2.02%`), and `could` (`1.75%`).
-* **Accessible Volume ($A_\tau$) and Competitor Leap:** Five candidate words exceed $\tau = 0.02$ (`A_0.02 = 5`). Choosing **`learned`** ($p_t = 0.073\%$, $10.42$ bits of surprisal) skips past **`151` higher-probability words** ($A_{p_t(w_t)}(p_t) = 151$).
-* **Bandpass KKT Policy ($p_t^*$):** Solving $p_t^*(x)$ on `So I` zeroes candidates at or below KKT water level $\mu_t^* = -0.8328$ (`0.00%` tail leak versus `22.3%` under softmax) and caps the top four verbs at $\tau_{\max} = 20.0\%$.
-* **Poetic Resonance ($R(w_t)$):** **`learned`** pairs $10.42$ bits of surprisal with `0.81` syllable meter lock and `0.41` phonetic voice texture, scoring **`51.03 / 100`** in token resonance (`32.17 / 100` trigram poem mean; `33.16 / 100` standalone unigram mean).
-* **Word Uniqueness ($U_K$) and Kloster Spectral Distance ($D_K$):** Across all `160` words, Poem `#53` records `44` resonance peaks, scores **`84.55 / 100`** on $U_K$ (`93%` sample-length confidence), and matches closest in rank-frequency profile to Book XV [`#23`](collections/15-sarajevo/poems/023.md) (*"Sundaybest"*, $D_K = 0.20967$).
+1. **Conditional distribution ($p_t$):** Top candidates are `am` (`4.68%`), `can` (`4.45%`), `lay` (`2.56%`), `sit` (`2.29%`), `will` (`2.02%`), and `could` (`1.75%`).
+2. **Accessible Volume and Rank Exceedance:** Five candidates clear $\tau = 0.02$ ($A_{0.02} = 5$) and none clear $\tau = 0.25$ ($A_{0.25} = 0$). The observed token **`learned`** carries $p_t = 0.073\%$ ($10.42$ bits of surprisal) and rank exceedance $L_{18} = 151$.
+3. **Constrained allocation ($p_t^*$):** At $\alpha = 1.75$, $\lambda = 0.36$, and $\tau_{\max} = 0.20$ (Fig. 3), dual bisection converges to $\mu_t^* = -0.8328$ (KKT residual $6.94 \times 10^{-18}$), retaining `8` support tokens, capping the top `4` candidates at `20.0%`, and eliminating all tail mass (`0.00%` vs. `22.3%` under softmax).
+4. **Joint score ($R_{100}$):** Combining $S_{18} = 10.42$ bits with meter regularity `0.808` and phonetic texture `0.407` yields token score $R_{100} = 51.03$ (document mean: `32.17` trigram; `33.16` standalone unigram).
+5. **Document index and nearest neighbor:** Across all `160` tokens, Entry `53` records `44` local score peaks, $U_K = 84.55 / 100$ ($C_{\text{meta}} = 0.93$), and smallest pairwise distance to Book XV [Entry 23](collections/15-sarajevo/poems/023.md) (*"Sundaybest"*, $D_K = 0.20967$).
 
-## How the Equations Work
+## Results
 
-1. **Accessible Volume ($A_\tau(p)$):** Counts how many candidate words exceed probability threshold $\tau$ at a given position, and integrates $A_\tau(p)$ across $[\tau_{\min}, \tau_{\max}]$ to measure bandpass breadth $K_{\text{band}}(p)$. Because $A_\tau(p)$ cannot exceed $\lceil 1/\tau \rceil - 1$, thousands of near-zero tail tokens cannot inflate the count.
-2. **Competitor Leap ($A_{p_t(w_t)}(p_t)$):** Evaluates $A_\tau(p_t)$ at the chosen word's own probability $\tau = p_t(w_t)$ to count how many vocabulary words were strictly more probable (`0` = top choice, `1-4` = grammatical bridges, `5-50` = context-recoverable poetic turns, `50+` = wide lexical leaps).
-3. **Bandpass KKT Policy ($p^*(x)$):** Solves a Capped-Tsallis Karush-Kuhn-Tucker objective over token utilities $Q_t(x)$ subject to $0 \le p(x) \le \tau_{\max}$ and $\sum_x p(x) = 1$. Candidates at or below water level $\mu_t^*$ receive `0` probability (`0.00%` tail leak), while top candidates clip at $\tau_{\max}$ so one completion cannot monopolize generation.
-4. **Poetic Resonance ($R(w_t)$ and $R_\tau(w)$):** Multiplies word surprisal around $S^* = 6.8$ bits (`1-in-111` odds) by syllable meter regularity $e^{-\lambda H_{\text{meter}}}$, local semantic shift $\Delta H_{\text{sem}}$, and phonetic voice texture $\Phi_{\text{voice}}$ (including live microphone pitch cadence from the Rust YIN $F_0$ estimator), while $R_\tau(w)$ tracks steps where open options $A_{0.02}$ narrow onto a concrete high-threshold anchor $A_{0.25} \ge 1$.
-5. **Word Uniqueness ($U_K(W)$) and Kloster Spectral Distance ($D_K(p, q)$):** $U_K(W)$ combines vocabulary breadth, surprise turns, structural progression, and cadence on a `0-100` scale gated by an unbiased U-statistic sample-length factor $C_{\text{meta}}(W)$ so short fragments are not over-scored. $D_K(p, q)$ integrates $\lvert A_\tau(p) - A_\tau(q)\rvert$ across $\tau \in [0, 1]$ to measure style distance between any two poems or notebooks without shared topic labels or timestamps.
+Aggregate metrics across `16` notebooks (`1,136` texts, `122,849` regex-tokenized lexical words, `10,651` unique word types) appear in [`MATHEMATICAL_ANALYSIS.md`](MATHEMATICAL_ANALYSIS.md):
 
-| Operator | Formula | What It Measures or Controls |
-|:---|:---|:---|
-| **Accessible Volume** ($A_\tau$) | $A_\tau(p) = \sum_{x \in X} \mathbf{1}[p(x) > \tau]$ | Integer count of candidate words above cutoff $\tau$ (integrated over $[\tau_{\min}, \tau_{\max}]$ for $K_{\text{band}}$) |
-| **Competitor Leap** ($\operatorname{Leap}$) | $\operatorname{Leap}(w_t) = A_{p_t(w_t)}(p_t) = \lvert\{x \in X : p_t(x) > p_t(w_t)\}\rvert$ | Count of words more probable than $w_t$ (`0` top choice, `1-4` bridge, `5-50` turn, `50+` wide leap) |
-| **Bandpass KKT Policy** ($p^*$) | $p_t^*(x) = \operatorname{clip}\!\left(\left[\frac{(\alpha-1)(Q_t(x)-\mu_t^*)}{\alpha\lambda_t}\right]_+^{\frac{1}{\alpha-1}}, 0, \tau_{\max}\right)$ | Reshapes next-word distribution to cap top tokens at $\tau_{\max}$ and zero tail tokens with $Q_t(x) \le \mu_t^*$ |
-| **Poetic Resonance** ($R(w)$) | $R(w_t) = e^{-\lambda H_{\text{meter}}}\!\left[S_t\,e^{1-S_t/S^*}\right]\Delta H_{\text{sem}}(1+\gamma\Phi_{\text{voice}})$ | Token-level alignment of surprisal ($S^* = 6.8$ bits), syllable meter, semantic shift, and sound |
-| **Word Uniqueness** ($U_K$) | $U_K(W) = 100\,C_{\text{meta}}(W)\bigl(0.30\tilde{K}_{\text{band}} + 0.30\tilde{G}_{\text{N400}} + 0.20\tilde{X}_\tau + 0.20\tilde{\Phi}_{\text{voice}}\bigr)$ | Sample-length-calibrated `0-100` whole-poem score across breadth, turns, structure, and cadence |
-| **Kloster Spectral Distance** ($D_K$) | $D_K(p,q) = \int_0^1 \lvert A_\tau(p) - A_\tau(q)\rvert\,d\tau$ | Rank-frequency distance between two poems or notebooks (`0` = identical distribution) |
+1. **Rank-exceedance distribution (`122,849` lexical tokens):** `46.74%` of token transitions occupy the intermediate rank band ($5 \le L_t \le 50$), `51.86%` occupy the high-frequency bridge band ($1 \le L_t \le 4$), and `1.40%` select the top-rank token ($L_t = 0$).
+2. **Sample-calibrated diversity ($U_K$):** Mean $U_K$ is `66.14 / 100` across all `1,136` entries and `67.25 / 100` across the `1,094` entries (`96.3%`) meeting the unbiased $M_2$ U-statistic sample-length threshold. Highest entry: Book I [Entry 53](collections/01-2010-2012-poetry-notebook/poems/053.md) ($U_K = 84.55 / 100$).
+3. **Chronology-blind spectral clustering ($D_K$):** Without date labels, $D_K$ places contemporaneous `2012-2013` notebooks *AMARANTHINE* (Book III) and *Many Poems, Many Days, Mostly Nights* (Book VII) closest ($D_K = 0.06331$), and separates *Copper Wire* (Book IV, `27` entries) farthest from *Everything Is Singular* (Book VIII, `121` entries, $D_K = 0.52314$).
 
 ## Quickstart
 
-Requires **Python 3.10+** with zero third-party `pip` packages. Compiles the native Rust `cdylib` (`analysis/rust/`) automatically when `cargo` is installed and falls back to standard-library Python otherwise.
+Requires **Python 3.10+** with zero third-party runtime dependencies. `./poetry-engine` compiles the optional native Rust library (`analysis/rust/`) when `cargo` is present and falls back to standard-library Python otherwise.
 
 ```bash
 git clone https://github.com/Nicholas-Michael-Kloster/poetry.git && cd poetry
 
-# Launch the local 4-tab web workbench at http://127.0.0.1:8790/
+# Launch the local 4-tab web interface at http://127.0.0.1:8790/
 ./poetry-engine --open
 
-# Inspect word-by-word probabilities and resonance on Book I, Poem #53
+# Inspect token-level conditional probabilities on Book I, Entry 53
 ./poetry-engine xray --poem-id 53
 
-# Solve Capped-Tsallis Bandpass KKT p*(x) against softmax on a line prefix
+# Compare Capped-Tsallis KKT allocation p*(x) against softmax on a prefix
 ./poetry-engine bandpass --text "My Father never taught me to be a"
 
-# Score a poem file, compare two notebooks by D_K, or export a printable HTML chapbook
+# Score a file, compute D_K between two notebooks, or export printable HTML
 ./poetry-engine score --file collections/01-2010-2012-poetry-notebook/poems/053.md
 ./poetry-engine compare collections/03-amaranthine/README.md collections/07-many-poems-many-days-mostly-nights/README.md
-./poetry-engine chapbook --poem-id 53 --out poem53_chapbook.html
+./poetry-engine chapbook --poem-id 53 --out entry53.html
 ```
 
 Output from `./poetry-engine xray --poem-id 53`:
 
 ```text
-=== Book I #53 My Father never taught me to be a man. [rust-cdylib (release) | 235.38 ms] ===
+=== Book I #53 My Father never taught me to be a man. [rust-cdylib (release) | 238.4 ms] ===
 U_K(W)=84.55/100 | Empirical R_100=32.17/100 | Mean Surprisal=6.99b (S*=6.8) | Chill Peaks=44 | Crossovers=31
   Spectral Twin: Book XV #23 "Sundaybest" (D_K=0.20967, U_K=76.58)
 ```
 
-* **Serverless browser calculator:** Open [`analysis/web/poetry-math-studio.html`](analysis/web/poetry-math-studio.html) directly in any browser.
-* **Read the manuscripts on GitHub:** Browse individual notebooks in [`collections/`](collections/) or open the single-file edition in [`Collected_Poems_Books_I-XVI.md`](Collected_Poems_Books_I-XVI.md).
+* **Static browser calculator (no server):** [`analysis/web/poetry-math-studio.html`](analysis/web/poetry-math-studio.html)
+* **Primary texts:** [`collections/`](collections/) or [`Collected_Poems_Books_I-XVI.md`](Collected_Poems_Books_I-XVI.md)
 
-## Studio
+## Interface
 
-`./poetry-engine --open` serves a 4-tab local workbench at `http://127.0.0.1:8790/`:
+`./poetry-engine --open` serves a four-tab local HTTP interface at `http://127.0.0.1:8790/`. Historical UI tab labels are shown as captured in the screenshots; all underlying metrics correspond to the definitions in [Method](#method).
 
-### Word-by-Word Corpus X-Ray
-![Word-by-Word Corpus X-Ray](assets/screenshots/01-live-xray-word-simplex.png)
+![Token probability inspector for Book I, Entry 53](assets/screenshots/01-live-xray-word-simplex.png)
 
-Tab 1 inspects any word in context (here, **`learned`** at step `18` of `160` in Book I, Poem `#53`), showing corpus probability (`0.073%`), higher-probability competitors, Competitor Leap (`151`), token resonance $R_{100}$ (`51.03`), and the poem-wide $R_{100}$ (gold) and $A_{0.02}$ (teal) waveforms.
+> **Fig. 1 | Token-level conditional distribution inspector (Tab 1, upper panel).** Selecting token `18` (`learned`) in Book I, Entry `53` displays its leave-one-out trigram probability (`0.073%`), higher-probability competitors, rank exceedance ($L_{18} = 151$), and token score ($R_{100} = 51.03$) alongside poem-wide $R_{100}$ and $A_{0.02}$ traces.
 
-### Word Uniqueness Pillars and Spectral Twins
-![Word Uniqueness Pillars and Spectral Twins](assets/screenshots/02-uk-pillars-braille-twins.png)
+![Composite diversity decomposition and nearest neighbors by D_K](assets/screenshots/02-uk-pillars-braille-twins.png)
 
-The lower panel of Tab 1 decomposes a poem's `0-100` Word Uniqueness score $U_K(W)$ into bandpass vocabulary breadth, surprise turns, structural progression, and cadence alongside the Braille $A_\tau$ voice crest and closest corpus poems by Kloster Spectral Distance $D_K$.
+> **Fig. 2 | Composite diversity decomposition and nearest neighbors (Tab 1, lower panel).** Weighted components of $U_K(W)$ ($K_{\text{band}}$, surprisal-rank alignment, half-split shift, and cadence) displayed next to a `2x4` Braille filtration glyph and nearest corpus entries ranked by $D_K$.
 
-### Bandpass KKT Lab
-![Bandpass KKT Lab](assets/screenshots/03-bandpass-kkt-variational-lab.png)
+![Constrained Tsallis KKT allocation vs softmax tail mass](assets/screenshots/03-bandpass-kkt-variational-lab.png)
 
-Tab 2 compares softmax (teal, `22.3%` tail leak across low-probability words) against the Capped-Tsallis Bandpass KKT policy $p^*(x)$ (gold, `0.00%` tail leak, top candidates capped at $\tau_{\max} = 0.20$, KKT residual `6.94e-18`) and steps through Diverge-to-Crystallize continuations.
+> **Fig. 3 | Constrained KKT allocation versus softmax (Tab 2).** On context `[so, i]` ($\alpha = 1.75$, $\lambda = 0.36$, $\tau_{\max} = 0.20$), $p^*(x)$ (gold) assigns zero mass to tail tokens (`0.00%` vs. `22.3%` under softmax, teal) and clips the top `4` candidates at `20.0%` ($\mu_t^* = -0.8328$, KKT residual $6.94 \times 10^{-18}$).
 
-### Custom Verse and Chapbook Compiler
-![Custom Verse and Chapbook Compiler](assets/screenshots/04-chapbook-fingerprint-vellum.png)
+![Custom text scoring, radial line-cadence plot, and printable HTML export](assets/screenshots/04-chapbook-fingerprint-vellum.png)
 
-Tab 3 scores pasted or newly drafted verse in dark or vellum mode against the `10,651`-word corpus vocabulary, renders per-line syllable and rhyme vectors as a radial SVG fingerprint, and exports a standalone zero-JavaScript printable HTML chapbook.
+> **Fig. 4 | Custom text evaluation and printable HTML export (Tab 3).** Evaluates user-supplied text against the `10,651`-word corpus lexicon, generates a radial SVG summary of per-line syllable and rhyme counts, and exports a standalone zero-JavaScript HTML file.
 
-### 16-Book Observatory and Spectral Distance Matrix
-![16-Book Observatory and Spectral Distance Matrix](assets/screenshots/05-books-observatory-dk-heatmap.png)
+![Sixteen-notebook summary table and pairwise D_K distance matrix](assets/screenshots/05-books-observatory-dk-heatmap.png)
 
-Tab 4 compares all sixteen notebooks across `122,849` scored lexical tokens ($U_K$, $R_{100}$, resonance peaks, crossovers, and $K_{\text{band}}$) and plots the `16x16` pairwise Kloster Spectral Distance matrix $D_K$.
+> **Fig. 5 | Cross-collection metrics and pairwise spectral distance matrix (Tab 4).** Summary statistics for all `16` notebooks (`122,849` scored lexical tokens) paired with the `16x16` symmetric $D_K$ heatmap.
 
-## Empirical Findings
-
-Per-notebook tables, `16x16` $D_K$ matrices, and top-10 poem rankings are in [`MATHEMATICAL_ANALYSIS.md`](MATHEMATICAL_ANALYSIS.md) (recomputed via `./poetry-engine corpus --write` across `16` notebooks, `1,136` poems, and `122,849` regex-tokenized lexical words spanning `10,651` unique word types).
-
-1. **Competitor-leap distribution (`122,849` scored lexical tokens):** `46.74%` of word transitions land in the `5-50` poetic-turn band, `51.86%` form grammatical bridges (`1-4` higher-probability alternatives), and `1.40%` select top-rank or repeated default words.
-2. **Sample-gated Word Uniqueness (`U_K`):** Averages `66.14 / 100` across all `1,136` poems and `67.25 / 100` across the `1,094` poems (`96.30%`) clearing the U-statistic minimum length threshold, led by Book I [`#53`](collections/01-2010-2012-poetry-notebook/poems/053.md) (*"My Father never taught me to be a man."*, `84.55 / 100`).
-3. **Date-blind stylistic clustering (`D_K`):** Without timestamps or topic labels, Kloster Spectral Distance groups `2012-2013` notebooks *AMARANTHINE* (Book III) and *Many Poems, Many Days, Mostly Nights* (Book VII) closest ($D_K = 0.06331$), while separating *Copper Wire* (Book IV) farthest from *Everything Is Singular* (Book VIII) ($D_K = 0.52314$).
-
-## Repository Layout
+## Repository Structure
 
 ```text
 poetry/
-├── poetry-engine                    # CLI and local 4-tab web workbench launcher
-├── pyproject.toml                   # Python package metadata (zero runtime dependencies)
-├── MATHEMATICAL_ANALYSIS.md         # Corpus-wide scores, top-10 rankings, and D_K tables
-├── Collected_Poems_Books_I-XVI.md   # Single-file reading edition
-├── collections/                     # Books I-XVI notebook READMEs and numbered poems/*.md
-├── analysis/                        # Python + Rust math core, web workbench, and test suites
-├── metadata/                        # SHA-256 poem manifest and precomputed JSON telemetry
-└── assets/screenshots/              # Workbench screenshots
+├── poetry-engine                    # CLI and local web interface launcher
+├── pyproject.toml                   # Package metadata (zero runtime dependencies)
+├── MATHEMATICAL_ANALYSIS.md         # Full notebook tables, rankings, and D_K pairs
+├── Collected_Poems_Books_I-XVI.md   # Unified single-file text edition
+├── collections/                     # Sixteen numbered notebook directories (poems/*.md)
+├── analysis/                        # Python and Rust implementation, web UI, and tests
+├── metadata/                        # SHA-256 file manifest and precomputed JSON output
+└── assets/screenshots/              # Interface figures (Fig. 1-5)
 ```
 
-## Collected Notebooks (Books I-XVI)
+## Corpus
 
-Original spellings, Smith Corona typewriter spacing, dates, `[?]` unclear-word markers, and staggered line indentations match the physical pages. `Manuscript Words` counts whitespace-delimited words in [`metadata/index.json`](metadata/index.json) (`120,996` total, corresponding to `122,849` regex-tokenized lexical tokens scored in [`MATHEMATICAL_ANALYSIS.md`](MATHEMATICAL_ANALYSIS.md)).
+Sixteen handwritten notebooks and Smith Corona typewritten manuscripts transcribed verbatim (`2010-2016`), preserving original spellings, spacing, timestamps, `[?]` illegible-word markers, and line indentations. `Manuscript Words` counts whitespace-delimited tokens in [`metadata/index.json`](metadata/index.json) (`120,996` total), corresponding to `122,849` regex-tokenized lexical words in [`MATHEMATICAL_ANALYSIS.md`](MATHEMATICAL_ANALYSIS.md).
 
-| Book | Title | Written | Poems | Manuscript Words | `U_K` | `R_100` | Folder |
+| Book | Title | Date Range | Entries | Manuscript Words | $U_K$ | $R_{100}$ | Directory |
 |---|---|---|---:|---:|---:|---:|---|
 | Book I | 2010-2012 Poetry Notebook | Dec 31, 2010 - Jun 6, 2012 | 106 | 15,124 | 69.91 | 27.78 | [`collections/01-2010-2012-poetry-notebook/`](collections/01-2010-2012-poetry-notebook/) |
 | Book II | Alley Sick Mut | Dec 2 - Dec 23, 2012 | 59 | 4,299 | 65.14 | 26.27 | [`collections/02-alley-sick-mut/`](collections/02-alley-sick-mut/) |
@@ -155,7 +146,7 @@ Original spellings, Smith Corona typewriter spacing, dates, `[?]` unclear-word m
 | Book XIV | The Savage and The Child | Nov 13 - Nov 30, 2016 | 105 | 6,435 | 63.23 | 25.48 | [`collections/14-the-savage-and-the-child/`](collections/14-the-savage-and-the-child/) |
 | Book XV | Sarajevo | 2016 | 32 | 6,668 | 71.63 | 26.78 | [`collections/15-sarajevo/`](collections/15-sarajevo/) |
 | Book XVI | The Briefcase | Mar 3 - Aug 29, 2012 | 118 | 28,408 | 72.50 | 27.36 | [`collections/16-the-briefcase/`](collections/16-the-briefcase/) |
-| **Total** | **All Sixteen Notebooks** | **2010 - 2016** | **1,136** | **120,996** | **66.14** | **26.34** | [`Collected_Poems_Books_I-XVI.md`](Collected_Poems_Books_I-XVI.md) |
+| **Total** | **Books I-XVI** | **2010 - 2016** | **1,136** | **120,996** | **66.14** | **26.34** | [`Collected_Poems_Books_I-XVI.md`](Collected_Poems_Books_I-XVI.md) |
 
 ## Verification and License
 
@@ -167,5 +158,5 @@ pytest analysis/tests/test_poetry_math.py -v
 
 **Nicholas Michael Kloster**
 
-* **Poems (`collections/`, `Collected_Poems_Books_I-XVI.md`):** Copyright (c) 2010-2026 Nicholas Michael Kloster. All Rights Reserved. No part of these works may be reproduced, distributed, trained upon, or adapted without written permission from the author.
-* **Engine (`analysis/`, `poetry-engine`):** Copyright (c) 2026 Nicholas Michael Kloster. Available for research, literary analysis, and educational use.
+* **Manuscripts (`collections/`, `Collected_Poems_Books_I-XVI.md`):** Copyright (c) 2010-2026 Nicholas Michael Kloster. All Rights Reserved. Reproduction, distribution, model training, or adaptation requires written permission from the author.
+* **Software (`analysis/`, `poetry-engine`):** Copyright (c) 2026 Nicholas Michael Kloster. Provided for research, reproducibility, and educational use.

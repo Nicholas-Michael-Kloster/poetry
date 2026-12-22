@@ -343,31 +343,31 @@ def render_markdown_report(data: dict[str, Any]) -> str:
     dk = data["cross_book_dk_matrix"]
 
     lines: list[str] = [
-        "# Results Across All 1,136 Poems (Books I-XVI, 2010-2016)",
+        "# Corpus Statistical Summary (Books I-XVI, 2010-2016)",
         "",
-        "Scores across all `16` notebooks in [`collections/`](collections/), computed locally with `./poetry-engine corpus`.",
+        "Computed locally across all `16` notebooks in [`collections/`](collections/) via `./poetry-engine corpus`.",
         "",
-        "## 1. Summary",
+        "## 1. Aggregate Statistics",
         "",
-        "| Measure | Value |",
+        "| Metric | Value |",
         "|---|---:|",
         f"| Notebooks | {s['books_count']} |",
-        f"| Poems | {s['poems_count']:,} |",
-        f"| Total Poem Words Scored | {s['analyzed_body_words']:,} |",
-        f"| Unique Words | {s['corpus_unique_word_types']:,} |",
-        f"| Full-Confidence Poems (Long Enough to Score Reliably) | {s['confident_sample_poems']:,} ({s['confident_sample_pct']}%) |",
-        f"| Average Originality `U_K` (All Poems) | {s['mean_u_kloster_100_all']:.2f} / 100 |",
-        f"| Average Originality `U_K` (Full-Confidence Poems) | {s['mean_u_kloster_100_confident']:.2f} / 100 |",
-        f"| Average Line Resonance `R_100` | {s['mean_resonance_r_100_all']:.2f} / 100 |",
-        f"| Creative Turns (`5-50` More-Probable Words Skipped) | {s['corpus_n400_distribution_pct']['sweet_spot_turn']:.2f}% |",
-        f"| Normal Connecting Words (`1-4` More-Probable Words) | {s['corpus_n400_distribution_pct']['conventional_bridge']:.2f}% |",
-        f"| Most-Predictable Word Choices (`0` More-Probable Words) | {s['corpus_n400_distribution_pct']['cliche']:.2f}% |",
-        f"| High-Resonance Line Peaks | {s['total_chill_peaks']:,} |",
-        f"| Open-to-Focused Line Shifts | {s['total_fast_map_crossovers']:,} |",
+        f"| Entries | {s['poems_count']:,} |",
+        f"| Regex-Tokenized Lexical Words | {s['analyzed_body_words']:,} |",
+        f"| Unique Word Types | {s['corpus_unique_word_types']:,} |",
+        f"| Entries Meeting U-Statistic Length Threshold | {s['confident_sample_poems']:,} ({s['confident_sample_pct']}%) |",
+        f"| Mean Composite Diversity `U_K` (All Entries) | {s['mean_u_kloster_100_all']:.2f} / 100 |",
+        f"| Mean Composite Diversity `U_K` (Length-Qualified) | {s['mean_u_kloster_100_confident']:.2f} / 100 |",
+        f"| Mean Joint Surprisal-Prosody Score `R_100` | {s['mean_resonance_r_100_all']:.2f} / 100 |",
+        f"| Intermediate Rank Exceedance (`5 <= L_t <= 50`) | {s['corpus_n400_distribution_pct']['sweet_spot_turn']:.2f}% |",
+        f"| Bridge Rank Exceedance (`1 <= L_t <= 4`) | {s['corpus_n400_distribution_pct']['conventional_bridge']:.2f}% |",
+        f"| Top-Rank Selection (`L_t = 0`) | {s['corpus_n400_distribution_pct']['cliche']:.2f}% |",
+        f"| Local Score Peaks | {s['total_chill_peaks']:,} |",
+        f"| Two-Threshold Concentration Transitions | {s['total_fast_map_crossovers']:,} |",
         "",
-        "## 2. Scores by Notebook",
+        "## 2. Per-Notebook Metrics",
         "",
-        "| Book | Title | Poems | Words | Unique Words | Mean `U_K` | Mean `R_100` | Line Peaks | `K_band` |",
+        "| Book | Title | Entries | Lexical Words | Unique Types | Mean `U_K` | Mean `R_100` | Score Peaks | `K_band` |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
 
@@ -380,11 +380,11 @@ def render_markdown_report(data: dict[str, Any]) -> str:
 
     lines.extend([
         "",
-        "## 3. Style Distance Between Notebooks (`D_K`)",
+        "## 3. Pairwise Spectral Distance (`D_K`)",
         "",
-        "Smaller `D_K` means two notebooks share a closer word-frequency profile (`0` = identical).",
+        "Exact `L^1` distance between empirical superlevel curves `A_tau(p)` and `A_tau(q)` (`0` indicates identical rank-frequency distributions).",
         "",
-        "### Closest Pairs",
+        "### Minimum Distance Pairs",
         "",
         "| Book A | Book B | `D_K` |",
         "|---|---|---:|",
@@ -394,7 +394,7 @@ def render_markdown_report(data: dict[str, Any]) -> str:
 
     lines.extend([
         "",
-        "### Most Different Pairs",
+        "### Maximum Distance Pairs",
         "",
         "| Book A | Book B | `D_K` |",
         "|---|---|---:|",
@@ -404,15 +404,15 @@ def render_markdown_report(data: dict[str, Any]) -> str:
 
     lines.extend([
         "",
-        "## 4. Highest-Scoring Poems",
+        "## 4. Highest-Ranked Length-Qualified Entries",
         "",
-        "### Top 10 by Whole-Poem Originality (`U_K`)",
+        "### Top 10 by Composite Diversity Index (`U_K`)",
         "",
-        "| Rank | Book | Poem | Opening Line / Title | Words | `U_K` | `R_100` |",
+        "| Rank | Book | Entry | Opening Line / Title | Words | `U_K` | `R_100` |",
         "|---:|---|---|---|---:|---:|---:|",
     ])
     for rank, p in enumerate(data["top_15_uniqueness_confident"][:10], start=1):
-        label = _md_escape(p["title_or_first_line"] or f"Poem {p['poem_number']}")
+        label = _md_escape(p["title_or_first_line"] or f"Entry {p['poem_number']}")
         lines.append(
             f"| {rank} | {p['roman']} | [#{p['poem_number']}]({p['path']}) | {label} | "
             f"{p['word_count']} | {p['u_kloster_100']:.2f} | {p['resonance_r_mean_100']:.2f} |"
@@ -420,13 +420,13 @@ def render_markdown_report(data: dict[str, Any]) -> str:
 
     lines.extend([
         "",
-        "### Top 10 by Line Resonance (`R_100`)",
+        "### Top 10 by Joint Surprisal-Prosody Score (`R_100`)",
         "",
-        "| Rank | Book | Poem | Opening Line / Title | Words | `R_100` | `U_K` |",
+        "| Rank | Book | Entry | Opening Line / Title | Words | `R_100` | `U_K` |",
         "|---:|---|---|---|---:|---:|---:|",
     ])
     for rank, p in enumerate(data["top_15_resonance_confident"][:10], start=1):
-        label = _md_escape(p["title_or_first_line"] or f"Poem {p['poem_number']}")
+        label = _md_escape(p["title_or_first_line"] or f"Entry {p['poem_number']}")
         lines.append(
             f"| {rank} | {p['roman']} | [#{p['poem_number']}]({p['path']}) | {label} | "
             f"{p['word_count']} | {p['resonance_r_mean_100']:.2f} | {p['u_kloster_100']:.2f} |"
@@ -434,13 +434,13 @@ def render_markdown_report(data: dict[str, Any]) -> str:
 
     lines.extend([
         "",
-        "## 5. Recompute Everything",
+        "## 5. Reproduction",
         "",
         "```bash",
         "./poetry-engine corpus --write",
         "```",
         "",
-        "Per-poem JSON data and the full `16x16` `D_K` matrix are in [`metadata/mathematical_analysis.json`](metadata/mathematical_analysis.json).",
+        "Per-entry JSON records and the full `16x16` `D_K` matrix are stored in [`metadata/mathematical_analysis.json`](metadata/mathematical_analysis.json).",
         "",
     ])
     return "\n".join(lines)
